@@ -1,0 +1,291 @@
+import { readFile, readdir } from 'node:fs/promises'
+import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { categorias, contatos, editoriais, galeria, hero, outrosCantos, site } from '../src/conteudo'
+
+async function abrirPagina(page: Page) {
+  await page.route(/^https:\/\/www\.google\.com\/maps\?/, route => route.fulfill({
+    contentType: 'text/html', body: '<!doctype html><title>Mapa durante os testes locais</title>',
+  }))
+  await page.goto('/')
+}
+
+const tamanhos = [[1440, 900], [1366, 768], [1024, 768], [390, 844], [360, 800]] as const
+
+for (const [width, height] of tamanhos) {
+  test(`Hero e layout em ${width} × ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    const fotosHero = new Set<string>()
+    const erros: string[] = []
+    page.on('request', req => { if (req.url().includes('/images/hero/')) fotosHero.add(new URL(req.url()).pathname) })
+    page.on('pageerror', erro => erros.push(erro.message))
+    await abrirPagina(page)
+    await expect(page.locator('h1')).toHaveCount(1)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sítio Paraíso. Espaço para eventos em Marituba, PA')
+    await expect(page.locator('.hero-picture img')).toHaveJSProperty('complete', true)
+    expect([...fotosHero]).toEqual([width < 700 ? hero.celular.arquivo : hero.desktop.arquivo])
+    const largura = await page.evaluate(() => ({ tela: document.documentElement.clientWidth, documento: document.documentElement.scrollWidth }))
+    expect(largura.documento).toBe(largura.tela)
+    expect(await page.locator('.hero').evaluate(elemento => elemento.clientHeight)).toBeGreaterThanOrEqual(height)
+    const cta = page.getByRole('button', { name: 'Solicitar orçamento', exact: true })
+    await expect(cta).toBeInViewport({ ratio: 1 })
+    const rolagem = await page.evaluate(() => window.scrollY)
+    await cta.click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await expect(page.getByLabel('Seu nome')).toBeFocused()
+    expect(await page.evaluate(() => window.scrollY)).toBe(rolagem)
+    await page.keyboard.press('Escape')
+    await expect(cta).toBeFocused()
+    expect(erros).toEqual([])
+  })
+}
+
+test('menu compacto, âncoras e primeiro toque no mosaico', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+  const page = await context.newPage()
+  await abrirPagina(page)
+  const menu = page.getByRole('navigation', { name: 'Menu principal' })
+  await expect(menu.getByRole('link', { name: 'O Sítio' })).toBeHidden()
+  await menu.getByRole('button', { name: 'Menu' }).tap()
+  await expect(menu.getByRole('button', { name: 'Fechar' })).toHaveAttribute('aria-expanded', 'true')
+  await expect(menu.getByRole('link', { name: 'O Sítio' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(menu.getByRole('button', { name: 'Menu' })).toBeFocused()
+  await menu.getByRole('button', { name: 'Menu' }).tap()
+  await menu.getByRole('link', { name: 'Eventos' }).tap()
+  await expect(page).toHaveURL(/#eventos$/)
+  await expect(menu.getByRole('button', { name: 'Menu' })).toHaveAttribute('aria-expanded', 'false')
+  await page.getByRole('button', { name: 'Day Pet', exact: true }).tap()
+  await expect(page.getByRole('dialog', { name: 'Agendar o Day Pet' })).toBeVisible()
+  await expect(page.getByLabel('Tipo de encontro')).toHaveValue('day-pet')
+  await expect(page.getByLabel('Quantidade de cães')).toBeVisible()
+  await context.close()
+})
+
+test('movimento de entrada, zoom isolado e preferência por movimento reduzido', async ({ page }) => {
+  await abrirPagina(page)
+  const apresentacao = page.locator('#o-sitio')
+  await apresentacao.scrollIntoViewIfNeeded()
+  await expect(apresentacao.locator('.editorial-copy')).toHaveClass(/is-revealed/)
+  await expect(apresentacao.locator('.editorial-image')).toHaveClass(/is-revealed/)
+  await expect(apresentacao.locator('h2')).toHaveCSS('animation-duration', '0.75s')
+  const [primeiro, segundo] = await page.locator('.event-link').all()
+  await primeiro.hover()
+  await expect(primeiro.locator('img')).toHaveCSS('transform', /matrix\(1\.055,/)
+  await expect(segundo.locator('img')).toHaveCSS('transform', 'none')
+  await page.mouse.move(0, 0)
+  await expect(primeiro.locator('img')).toHaveCSS('transform', 'none')
+  await primeiro.focus()
+  await page.keyboard.press('Tab')
+  await expect(segundo.locator('img')).toHaveCSS('transform', /matrix\(1\.055,/)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(segundo.locator('img')).toHaveCSS('transform', 'none')
+  await expect(apresentacao.locator('h2')).toHaveCSS('animation-name', 'none')
+})
+
+test('faixa de fotos por botões, teclado, arraste, trackpad e ampliação', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await abrirPagina(page)
+  const faixa = page.getByRole('region', { name: 'Faixa de fotos do sítio' })
+  const contador = page.locator('.gallery-count')
+  const anterior = page.locator('.gallery-previous')
+  const proxima = page.locator('.gallery-next')
+  await expect(anterior).toBeHidden()
+  await expect(contador).toHaveText('01 / 11')
+  await proxima.click()
+  await expect(contador).toHaveText('02 / 11')
+  await expect(page.locator('#ampliacao')).toBeHidden()
+  await expect(anterior).toBeVisible()
+  await expect(faixa).not.toHaveClass(/is-moving/)
+  await faixa.press('End')
+  await expect(proxima).toBeHidden()
+  await expect(contador).toHaveText('08 / 11')
+  expect(await faixa.evaluate(el => Math.abs(el.scrollWidth - el.clientWidth - el.scrollLeft))).toBeLessThan(2)
+  await faixa.press('Home')
+  await expect(anterior).toBeHidden()
+  await expect(faixa).not.toHaveClass(/is-moving/)
+  const box = (await faixa.boundingBox())!
+  await page.mouse.move(box.x + 495, box.y + 90)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 145, box.y + 92, { steps: 12 })
+  await page.mouse.up()
+  await expect(contador).toHaveText('02 / 11')
+  await expect(faixa).not.toHaveClass(/is-moving/)
+  await expect(page.locator('#ampliacao')).toBeHidden()
+  await page.mouse.wheel(365, 0)
+  await expect(contador).toHaveText('03 / 11')
+  const foto = faixa.getByRole('button', { name: 'Ampliar foto. Mesas da área coberta' })
+  await foto.click()
+  await expect(page.getByRole('dialog', { name: 'Mesas da área coberta' })).toBeVisible()
+  await expect(page.locator('#foto-ampliada')).toHaveCSS('object-fit', 'contain')
+  await page.locator('[data-lightbox-step="1"]').click()
+  await expect(page.locator('#legenda-ampliacao')).toHaveText('Campo de futebol')
+  await page.keyboard.press('Escape')
+  await expect(foto).toBeFocused()
+  await page.getByText('Ver todas', { exact: true }).click()
+  await expect(page.locator('.photo-grid').first().getByRole('button')).toHaveCount(11)
+  await expect(page.getByRole('heading', { name: 'Mais cantos do sítio' })).toBeVisible()
+  const canto = page.getByRole('button', { name: 'Ampliar foto. Alameda de coqueiros' })
+  await canto.click()
+  await expect(page.getByRole('dialog', { name: 'Alameda de coqueiros' })).toBeVisible()
+  await page.getByRole('button', { name: 'Fechar' }).click()
+  await expect(canto).toBeFocused()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await faixa.press('End')
+  await expect(contador).toHaveText('11 / 11')
+  await expect(proxima).toBeHidden()
+  expect(await faixa.evaluate(el => el.firstElementChild!.clientWidth / el.clientWidth)).toBeCloseTo(1 / 1.15, 2)
+})
+
+test('deslize nativo por toque na faixa de fotos', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+  const page = await context.newPage()
+  await abrirPagina(page)
+  const faixa = page.locator('.gallery-rail')
+  await faixa.scrollIntoViewIfNeeded()
+  const box = (await faixa.boundingBox())!
+  const cdp = await context.newCDPSession(page)
+  const toque = (x: number) => [{ x, y: box.y + 75 }]
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: toque(335) })
+  for (let x = 305; x >= 35; x -= 30) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: toque(x) })
+  }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect(page.locator('.gallery-count')).not.toHaveText('01 / 11')
+  await expect(page.locator('#ampliacao')).toBeHidden()
+  await context.close()
+})
+
+test('avaliações, perguntas, mapa e destinos completos', async ({ page }) => {
+  await abrirPagina(page)
+  await expect(page.getByText('5,0 de 5', { exact: true })).toHaveCount(1)
+  await expect(page.getByText('20 avaliações no Google', { exact: true })).toHaveCount(1)
+  const botoesRelatos = page.locator('.review-controls')
+  await botoesRelatos.getByRole('button', { name: 'Gabriel' }).click()
+  await expect(botoesRelatos.getByRole('button', { name: 'Gabriel' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.review-stage')).toContainText('Gabriel Figueiredo Costa')
+  const box = (await page.locator('.review-stage').boundingBox())!
+  await page.mouse.move(box.x + box.width * .7, box.y + 17)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width * .3, box.y + 18, { steps: 7 })
+  await page.mouse.up()
+  await expect(botoesRelatos.getByRole('button', { name: 'Marina' })).toHaveAttribute('aria-pressed', 'true')
+  const perguntas = page.locator('.faq-item button')
+  expect(await perguntas.evaluateAll(items => items.every(item => item.getAttribute('aria-expanded') === 'false'))).toBe(true)
+  await perguntas.first().press('Enter')
+  await expect(perguntas.first()).toHaveAttribute('aria-expanded', 'true')
+  await perguntas.nth(3).press('Space')
+  await expect(perguntas.first()).toHaveAttribute('aria-expanded', 'false')
+  await expect(perguntas.nth(3)).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.getByText(/Faz parte do Clube de Goldens de Belém/).first()).toBeVisible()
+  const faq = page.getByRole('link', { name: 'agendamento prévio pelo WhatsApp' })
+  const direto = new URL((await faq.getAttribute('href'))!)
+  expect(`${direto.origin}${direto.pathname}`).toBe('https://wa.me/5591984029921')
+  expect(direto.searchParams.get('text')).toBe('Oi, pessoal do Sítio Paraíso!\nQueria agendar o Day Pet.\nQuais são os próximos dias disponíveis?')
+  await expect.poll(() => page.locator('#resposta-0').evaluate(el => el.getBoundingClientRect().height)).toBe(0)
+  await perguntas.nth(3).click()
+  await expect(perguntas.nth(3)).toHaveAttribute('aria-expanded', 'false')
+  const enderecos = page.getByRole('link', { name: contatos.endereco })
+  await expect(enderecos).toHaveCount(2)
+  for (const endereco of await enderecos.all()) await expect(endereco).toHaveAttribute('href', contatos.mapa)
+  await expect(page.getByRole('link', { name: 'Veja as avaliações no Google' })).toHaveAttribute('href', contatos.mapa)
+  await expect(page.getByRole('link', { name: 'Instagram' })).toHaveAttribute('href', 'https://www.instagram.com/o.sitioparaiso/')
+  await expect(page.getByRole('link', { name: 'Facebook' })).toHaveAttribute('href', 'https://www.facebook.com/people/S%C3%ADtio-Para%C3%ADso/100085682538444/?ref=PROFILE_EDIT_xav_ig_profile_page_web#')
+  await expect(page.getByRole('link', { name: '(91) 98402-9921' })).toHaveAttribute('href', 'tel:+5591984029921')
+  const mapa = page.locator('iframe[title="Mapa do Sítio Paraíso em Marituba, Pará"]')
+  await expect(mapa).toHaveAttribute('src', 'https://www.google.com/maps?q=-1.3862959,-48.3274526&z=16&output=embed')
+  await expect(mapa).toHaveAttribute('loading', 'lazy')
+  const flutuante = new URL((await page.locator('.floating-contact').getAttribute('href'))!)
+  expect(flutuante.pathname).toBe('/5591984029921')
+  expect(flutuante.searchParams.get('text')).toBe('Oi, pessoal do Sítio Paraíso! Queria tirar uma dúvida sobre o espaço.')
+})
+
+test('atalho flutuante respeita a primeira dobra, o diálogo e o mapa', async ({ page }) => {
+  await abrirPagina(page)
+  const atalho = page.locator('.floating-contact')
+  await expect(atalho).toBeHidden()
+  await page.locator('#o-sitio').evaluate(secao => secao.scrollIntoView())
+  await expect(atalho).toBeVisible()
+  await page.locator('[data-quote="aniversarios"]').dispatchEvent('click')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await expect(atalho).toBeHidden()
+  await page.keyboard.press('Escape')
+  await page.locator('.location-map').evaluate(mapa => mapa.scrollIntoView({ block: 'end' }))
+  await expect(atalho).toBeHidden()
+  await page.locator('.footer').evaluate(rodape => rodape.scrollIntoView({ block: 'end' }))
+  await expect(atalho).toBeHidden()
+})
+
+test('HTML inicial, fontes locais e alternativa sem JavaScript', async ({ browser, baseURL, page, request }) => {
+  const resposta = await request.get('/')
+  const html = await resposta.text()
+  expect(resposta.status()).toBe(200)
+  expect(html).toContain('<html lang="pt-BR">')
+  expect(html).toContain('<meta name="robots" content="noindex, nofollow">')
+  expect(html).toContain('<meta property="og:image" content="/og-sitio-paraiso.png">')
+  expect(html).toContain('<meta name="twitter:card" content="summary_large_image">')
+  expect(html).not.toMatch(/\{\{[A-Z_]+\}\}|data:image\/|src="http:\/\/localhost/)
+  await abrirPagina(page)
+  await page.evaluate(() => document.fonts.ready.then(() => undefined))
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('DOM.enable')
+  await cdp.send('CSS.enable')
+  const { root } = await cdp.send('DOM.getDocument')
+  for (const [selector, familia] of [['.hero h1', 'Aboreto'], ['.hero-content p', 'Lato']]) {
+    const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector })
+    const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId })
+    expect(fonts.some(font => font.familyName === familia && font.isCustomFont && font.glyphCount > 0)).toBe(true)
+  }
+  const semJS = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: { width: 360, height: 800 } })
+  const fallback = await semJS.newPage()
+  await abrirPagina(fallback)
+  await expect(fallback.getByRole('link', { name: 'Solicitar orçamento' })).toHaveAttribute('href', 'https://wa.me/5591984029921')
+  await expect(fallback.getByRole('heading', { name: 'Um dia no Sítio Paraíso' })).toBeVisible()
+  await expect(fallback.getByRole('link', { name: 'agendamento prévio pelo WhatsApp' })).toBeVisible()
+  await fallback.getByText('Ver todas', { exact: true }).click()
+  await expect(fallback.getByRole('heading', { name: 'Mais cantos do sítio' })).toBeVisible()
+  await semJS.close()
+})
+
+test('cada imagem versionada responde com MIME, assinatura e dimensões corretas', async ({ page, request }) => {
+  const raiz = new URL('../public/', import.meta.url)
+  const arquivos = (await readdir(raiz, { recursive: true, withFileTypes: true }))
+    .filter(item => item.isFile() && /\.(jpg|png)$/.test(item.name))
+  const dimensoes = Object.fromEntries([
+    ...Object.values(hero), ...Object.values(editoriais), ...galeria, ...outrosCantos,
+    ...categorias.map(categoria => ({ ...categoria, arquivo: `/images/eventos/${categoria.id}.jpg` })),
+    ...site.favicons.map(({ arquivo, tamanho }) => ({ arquivo, largura: tamanho, altura: tamanho })),
+    { arquivo: site.marca, largura: 278, altura: 333 },
+    { arquivo: site.compartilhamento, largura: 1200, altura: 630 },
+  ].map(({ arquivo, largura, altura }) => [arquivo, [largura, altura]]))
+  expect(Object.keys(dimensoes)).toHaveLength(arquivos.length)
+  await abrirPagina(page)
+  for (const [arquivo, tamanho] of Object.entries(dimensoes)) {
+    const resposta = await request.get(arquivo)
+    const png = arquivo.endsWith('.png')
+    expect(resposta.status(), arquivo).toBe(200)
+    expect(resposta.headers()['content-type'], arquivo).toBe(png ? 'image/png' : 'image/jpeg')
+    const corpo = await resposta.body()
+    expect(corpo.subarray(0, png ? 8 : 3).toString('hex'), arquivo).toBe(png ? '89504e470d0a1a0a' : 'ffd8ff')
+    expect(corpo.equals(await readFile(new URL(arquivo.slice(1), raiz))), arquivo).toBe(true)
+    const imagem = await page.evaluate(async caminho => {
+      const imagem = new Image()
+      imagem.src = caminho
+      await imagem.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = imagem.naturalWidth
+      canvas.height = imagem.naturalHeight
+      const pixels = canvas.getContext('2d')!
+      pixels.drawImage(imagem, 0, 0)
+      const canto = [...pixels.getImageData(0, 0, 1, 1).data]
+      const alfaParcial = caminho.endsWith('/logo.png') && pixels.getImageData(0, 0, canvas.width, canvas.height).data.some((canal, i) => i % 4 === 3 && canal > 0 && canal < 255)
+      return { tamanho: [canvas.width, canvas.height], canto, alfaParcial }
+    }, arquivo)
+    expect(imagem.tamanho, arquivo).toEqual(tamanho)
+    if (arquivo === site.marca) {
+      expect(imagem.canto[3]).toBe(0)
+      expect(imagem.alfaParcial).toBe(true)
+    }
+    if (arquivo === site.compartilhamento) expect(imagem.canto).toEqual([35, 84, 67, 255])
+  }
+})

@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+    <title>{{TITULO}}</title>
+    <meta name="description" content="{{DESCRICAO}}">
+    <meta name="robots" content="{{ROBOTS}}">
+    <link rel="canonical" href="{{URL}}" vite-ignore>
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:site_name" content="{{NOME}}">
+    <meta property="og:title" content="{{TITULO}}">
+    <meta property="og:description" content="{{DESCRICAO}}">
+    <meta property="og:url" content="{{URL}}">
+    <meta property="og:image" content="{{OG}}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Marca do Sítio Paraíso em marfim sobre fundo verde">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{TITULO}}">
+    <meta name="twitter:description" content="{{DESCRICAO}}">
+    <meta name="twitter:image" content="{{OG}}">
+    <meta name="twitter:image:alt" content="Marca do Sítio Paraíso em marfim sobre fundo verde">
+    {{FAVICONS}}
+    <link rel="preload" href="/fonts/aboreto-regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/lato-regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/src/estilos.css">
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <header class="hero" id="inicio">
+      <picture class="hero-picture" aria-hidden="true">
+        <source media="(max-width: 700px) and (orientation: portrait)" srcset="{{HERO_CELULAR}}" {{HERO_CELULAR_DIMENSOES}}>
+        <img src="{{HERO_DESKTOP}}" {{HERO_DESKTOP_DIMENSOES}} alt="" loading="eager" fetchpriority="high">
+      </picture>
+      <nav class="main-menu" aria-label="Menu principal">
+        <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="menu-links" hidden>Menu</button>
+        <ul id="menu-links">{{MENU}}</ul>
+      </nav>
+      <div class="hero-content">
+        <span class="hero-brand" aria-hidden="true" style="--marca: url('{{MARCA}}')"><img src="{{MARCA}}" width="278" height="333" alt="" fetchpriority="high"></span>
+        <h1><span class="sr-only">Sítio Paraíso. </span>Espaço para eventos em Marituba, PA</h1>
+        <p>Um dia de piscina, churrasco e bola no campo.</p>
+        <a class="button" href="{{WHATSAPP}}" target="_blank" rel="noopener noreferrer" data-quote>Solicitar orçamento</a>
+      </div>
+    </header>
+
+    <main id="conteudo">
+      <section id="o-sitio" class="editorial container section" aria-labelledby="titulo-sitio">
+        <div class="editorial-image" data-reveal="photo">
+          {{FOTO_APRESENTACAO}}
+          <img class="editorial-symbol" src="{{SIMBOLO}}" alt="" width="180" height="180" loading="lazy" decoding="async">
+        </div>
+        <div class="editorial-copy" data-reveal>
+          <h2 id="titulo-sitio">Um dia no Sítio Paraíso</h2>
+          <div class="editorial-text reveal-copy">
+            <p>Quem chega primeiro já pode escolher o lugar da mesa. Da varanda, dá pra ver o verde do sítio e acompanhar a movimentação de quem vai pro campo.</p>
+            <p>Enquanto a bola rola, tem gente na piscina e tem quem prefira ficar perto da churrasqueira, colocando a conversa em dia. Aqui em Marituba, a ideia é essa mesmo. Reunir a turma e passar o dia junto.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="eventos" class="section" aria-labelledby="titulo-eventos">
+        <div class="section-intro container" data-reveal>
+          <h2 id="titulo-eventos">Quem vem com você?</h2>
+          <p class="editorial-text reveal-copy">Pode ser a família toda, o pessoal do trabalho ou a turma da igreja. Escolha o encontro que você está planejando pra conversar com a gente sobre a data.</p>
+        </div>
+        <div class="event-grid" aria-label="Tipos de encontro">{{MOSAICO}}</div>
+      </section>
+
+      <section id="estrutura" class="section" aria-labelledby="titulo-estrutura">
+        <div class="section-intro container" data-reveal>
+          <h2 id="titulo-estrutura">Por dentro do Paraíso</h2>
+          <p class="editorial-text reveal-copy">São duas piscinas, uma delas com toboágua infantil, além do parquinho, do campo de futebol e do espaço de areia. Na área coberta, tem churrasqueira, fogão, freezer, mesas e cadeiras de plástico.</p>
+        </div>
+        <div class="gallery-window">
+          <div class="gallery-rail" id="faixa-de-fotos" tabindex="0" role="region" aria-label="Faixa de fotos do sítio">{{FOTOS}}</div>
+          <button class="gallery-arrow gallery-previous" type="button" aria-label="Foto anterior" aria-controls="faixa-de-fotos" hidden></button>
+          <button class="gallery-arrow gallery-next" type="button" aria-label="Próxima foto" aria-controls="faixa-de-fotos" hidden></button>
+        </div>
+        <div class="gallery-more container">
+          <span class="gallery-count" aria-live="polite" aria-atomic="true">01 / {{TOTAL_FOTOS}}</span>
+          <details class="gallery-details">
+            <summary>Ver todas</summary>
+            <div class="photo-grid" aria-label="Todas as fotos da faixa">{{FOTOS}}</div>
+            <h3>Mais cantos do sítio</h3>
+            <div class="photo-grid other-photos">{{OUTROS_CANTOS}}</div>
+          </details>
+        </div>
+      </section>
+
+      <section id="avaliacoes" class="section container reviews" aria-labelledby="titulo-avaliacoes">
+        <div class="section-intro" data-reveal>
+          <h2 id="titulo-avaliacoes">Quem já passou o dia aqui</h2>
+          <p class="reviews-rating reveal-copy"><span>{{NOTA}}</span><span>{{TOTAL_AVALIACOES}}</span></p>
+        </div>
+        <div class="review-stage" aria-live="polite" aria-atomic="true">{{RELATOS}}</div>
+        <div class="review-controls" aria-label="Escolher um relato" hidden>{{CONTROLES_RELATOS}}</div>
+        <a class="button reviews-button" href="{{MAPA}}" target="_blank" rel="noopener noreferrer">Veja as avaliações no Google</a>
+      </section>
+
+      <section id="localizacao" class="section location" aria-labelledby="titulo-localizacao">
+        <div class="section-intro container" data-reveal>
+          <h2 id="titulo-localizacao">Como chegar ao Sítio Paraíso</h2>
+          <div class="editorial-text reveal-copy">
+            <p>Ficamos em Marituba, na região de Decouville. Toque no endereço pra abrir a rota no Google Maps.</p>
+            <address><a class="location-address" href="{{MAPA}}" target="_blank" rel="noopener noreferrer">{{ENDERECO}}</a></address>
+          </div>
+        </div>
+        <iframe class="location-map" src="{{MAPA_EMBED}}" title="Mapa do Sítio Paraíso em Marituba, Pará" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </section>
+
+      <section id="duvidas" class="section container faq" aria-labelledby="titulo-duvidas">
+        <div class="section-intro" data-reveal><h2 id="titulo-duvidas">Antes de escolher a data</h2></div>
+        <div class="faq-list">{{FAQ}}</div>
+      </section>
+
+      <section id="encerramento" class="section container editorial final-section" aria-labelledby="titulo-encerramento">
+        <div class="editorial-image" data-reveal="photo">{{FOTO_ENCERRAMENTO}}</div>
+        <div class="editorial-copy" data-reveal>
+          <h2 id="titulo-encerramento">Já sabe quem vai levar pro Paraíso?</h2>
+          <p class="editorial-text reveal-copy">Conta pra gente o dia que você está pensando e quantas pessoas vão com você. A gente confere a agenda e combina os detalhes pelo WhatsApp.</p>
+          <a class="button reveal-action" href="{{WHATSAPP}}" target="_blank" rel="noopener noreferrer" data-quote>Quero passar o dia no Paraíso</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner container">
+        <a class="footer-brand" href="#inicio" aria-label="Sítio Paraíso, início"><img src="{{MARCA}}" width="278" height="333" alt="" loading="lazy" decoding="async"></a>
+        <nav aria-label="Menu do rodapé"><ul>{{MENU}}</ul></nav>
+        <address>
+          <a href="{{MAPA}}" target="_blank" rel="noopener noreferrer">{{ENDERECO}}</a>
+          <a href="{{TELEFONE_LINK}}">{{TELEFONE}}</a>
+          <span class="footer-social"><a href="{{INSTAGRAM}}" target="_blank" rel="noopener noreferrer">Instagram</a><a href="{{FACEBOOK}}" target="_blank" rel="noopener noreferrer">Facebook</a></span>
+        </address>
+        <small>© <span data-year>{{ANO}}</span> Sítio Paraíso</small>
+      </div>
+    </footer>
+    <a class="floating-contact" href="{{WHATSAPP_DIRETO}}" target="_blank" rel="noopener noreferrer" hidden>WhatsApp</a>
+
+    <dialog id="orcamento" class="dialog quote-dialog" aria-labelledby="titulo-orcamento">
+      <div class="dialog-heading">
+        <h2 id="titulo-orcamento">Solicitar orçamento</h2>
+        <button class="dialog-close" type="button" data-close>Fechar</button>
+      </div>
+      <div class="dialog-content">
+        <p>Preencha os dados pra abrir a conversa com a gente. Você pode conferir a mensagem antes de enviar.</p>
+        <form id="formulario-orcamento" novalidate>
+          <div class="form-pair">
+            <div class="field">
+              <label for="nome">Seu nome</label>
+              <input id="nome" name="nome" autocomplete="name" aria-describedby="erro-nome" required autofocus>
+              <p class="field-error" id="erro-nome" hidden></p>
+            </div>
+            <div class="field">
+              <label for="telefone">Seu WhatsApp com DDD</label>
+              <input id="telefone" name="telefone" type="tel" autocomplete="tel" aria-describedby="erro-telefone" required>
+              <p class="field-error" id="erro-telefone" hidden></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="categoria">Tipo de encontro</label>
+            <select id="categoria" name="categoria" aria-describedby="erro-categoria" required>
+              <option value="">Selecione uma opção</option>
+              {{CATEGORIAS}}
+              <option value="outro">Outro</option>
+            </select>
+            <p class="field-error" id="erro-categoria" hidden></p>
+          </div>
+          <div class="field" data-outro hidden>
+            <label for="outro">Qual encontro você está planejando?</label>
+            <input id="outro" name="outro" aria-describedby="erro-outro" required disabled>
+            <p class="field-error" id="erro-outro" hidden></p>
+          </div>
+          <div class="field date-field">
+            <div class="date-input">
+              <label for="data">Data</label>
+              <input id="data" name="data" type="date" aria-describedby="erro-data" required>
+              <p class="field-error" id="erro-data" hidden></p>
+            </div>
+            <label class="date-unknown"><input type="checkbox" id="sem-data" name="sem-data"> Ainda não defini a data</label>
+          </div>
+          <div class="field" data-evento>
+            <label for="pessoas">Número aproximado de pessoas</label>
+            <input id="pessoas" name="pessoas" inputmode="numeric" aria-describedby="erro-pessoas aviso-grupo" required>
+            <p class="field-error" id="erro-pessoas" hidden></p>
+            <p class="field-note" id="aviso-grupo" role="status" hidden></p>
+          </div>
+          <div data-day-pet hidden>
+            <div class="form-pair">
+              <div class="field">
+                <label for="caes">Quantidade de cães</label>
+                <input id="caes" name="caes" inputmode="numeric" aria-describedby="erro-caes" required disabled>
+                <p class="field-error" id="erro-caes" hidden></p>
+              </div>
+              <div class="field">
+                <label for="tutores">Quantidade de tutores</label>
+                <input id="tutores" name="tutores" inputmode="numeric" aria-describedby="erro-tutores" required disabled>
+                <p class="field-error" id="erro-tutores" hidden></p>
+              </div>
+            </div>
+            <p class="field-note club-note">{{TEXTO_CLUBE}}</p>
+          </div>
+          <button class="button quote-submit" type="submit">Continuar no WhatsApp</button>
+        </form>
+      </div>
+    </dialog>
+
+    <dialog id="ampliacao" class="dialog lightbox" aria-labelledby="legenda-ampliacao">
+      <div class="lightbox-heading"><button class="dialog-close" type="button" data-close autofocus>Fechar</button></div>
+      <figure>
+        <img id="foto-ampliada" alt="">
+        <figcaption id="legenda-ampliacao" aria-live="polite"></figcaption>
+      </figure>
+      <div class="lightbox-controls">
+        <button type="button" data-lightbox-step="-1">Foto anterior</button>
+        <button type="button" data-lightbox-step="1">Próxima foto</button>
+      </div>
+    </dialog>
+  </body>
+</html>
