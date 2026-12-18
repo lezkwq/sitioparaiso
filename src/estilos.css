@@ -138,7 +138,20 @@ h1, h2, h3 {
 .event-link img, .event-link::after { position: absolute; z-index: -2; inset: 0; }
 .event-link img { transition: transform 650ms var(--ease); }
 .event-link::after { content: ''; z-index: -1; background: rgb(0 0 0 / var(--event-overlay, 45%)); transition: background-color 400ms; }
-.event-caption { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 12px; inline-size: 100%; color: #fff; text-align: center; text-wrap: balance; text-shadow: 0 1px 5px #000, 0 0 11px rgb(0 0 0 / 76%); }
+.event-link::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(to top right, transparent calc(50% - .5px), rgb(255 255 255 / 75%) 50%, transparent calc(50% + .5px));
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 700ms var(--ease);
+}
+
+.event-link:focus-visible::before { clip-path: inset(0); }
+
+.event-caption { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 12px; inline-size: 100%; color: #fff; text-align: center; text-wrap: balance; text-shadow: 0 1px 5px #000, 0 0 11px rgb(0 0 0 / 76%); position: relative; z-index: 1; }
 .event-title { max-inline-size: 100%; padding-inline: min(12px, 1vw); font: 400 clamp(21px, 1.8vw, 25px) / 1.15 var(--title); letter-spacing: 1px; overflow-wrap: anywhere; }
 .event-description { max-inline-size: 85%; font: 400 13px / 22px var(--editorial); letter-spacing: .15px; }
 .event-link:focus-visible { z-index: 1; outline: 2px solid #fff; outline-offset: -7px; }
@@ -147,6 +160,7 @@ h1, h2, h3 {
 @media (hover: hover) and (pointer: fine) {
   .event-link:hover::after { --event-overlay: 18%; }
   .event-link:hover img { transform: scale(1.055); }
+  .event-link:hover::before { clip-path: inset(0); }
 }
 
 .gallery-window { position: relative; }
