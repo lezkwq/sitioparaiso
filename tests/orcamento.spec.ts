@@ -55,7 +55,7 @@ for (const categoria of ['Aniversários', 'Festas infantis', 'Família e amigos'
     await page.getByLabel('Número aproximado de pessoas').fill('18')
     await continuar(page)
     expect(await ultimaMensagem(page)).toBe([
-      `Oi, pessoal do Sítio Paraíso! Aqui é ${nome}.`, `Queria consultar uma data para ${categoria}.`,
+      `Oi Gabriel! Aqui é ${nome}.`, `Queria consultar uma data para ${categoria}.`,
       'Data: 15/12/2026', 'Pessoas: 18', `Meu WhatsApp: ${telefone}`,
       'Vocês têm disponibilidade? Como faço pra reservar?',
     ].join('\n'))
@@ -77,7 +77,7 @@ test('Day Pet valida os dias e permite enviar uma consulta com data indefinida',
   await page.getByLabel('Data', { exact: true }).fill('2026-12-16')
   await continuar(page)
   const mensagem = [
-    `Oi, pessoal do Sítio Paraíso! Aqui é ${nome}.`, 'Queria agendar o Day Pet.',
+    `Oi Gabriel! Aqui é ${nome}.`, 'Queria agendar o Day Pet.',
     'Data: 16/12/2026', 'Cães: 2', 'Tutores: 3', `Meu WhatsApp: ${telefone}`,
     'Vocês podem confirmar o horário e a disponibilidade?',
   ].join('\n')
@@ -102,7 +102,7 @@ test('Outro, formato internacional, grupo acima de 100 e edição do formulário
   await page.getByLabel('Qual encontro você está planejando?').fill('Círculo de música & dança')
   await continuar(page)
   expect(await ultimaMensagem(page)).toBe([
-    `Oi, pessoal do Sítio Paraíso! Aqui é ${nome}.`, 'Queria consultar uma data para Círculo de música & dança.',
+    `Oi Gabriel! Aqui é ${nome}.`, 'Queria consultar uma data para Círculo de música & dança.',
     'Data: Ainda não defini', 'Pessoas: 125', 'Meu WhatsApp: +351 912 345 678',
     'Vocês têm disponibilidade? Como faço pra reservar?',
   ].join('\n'))
@@ -157,4 +157,67 @@ test('fechar permanece acessível com o painel rolado em uma tela baixa', async 
   await page.getByRole('button', { name: 'Continuar no WhatsApp' }).scrollIntoViewIfNeeded()
   await expect(page.getByRole('button', { name: 'Fechar' })).toBeInViewport({ ratio: 1 })
   await expect(page.locator('html')).toHaveCSS('overflow', 'hidden')
+})
+
+test('orçamento expande e recolhe pelo centro com as dimensões estáveis', async ({ page }) => {
+  const fases = await page.evaluate(async () => {
+    const gatilho = document.querySelector<HTMLAnchorElement>('.hero [data-quote]')!
+    const painel = document.querySelector<HTMLDialogElement>('#orcamento')!
+    const fechar = painel.querySelector<HTMLButtonElement>('[data-close]')!
+    const amostra = () => {
+      const { x, y, width, height } = painel.getBoundingClientRect()
+      const clip = getComputedStyle(painel).clipPath
+      return {
+        recorte: Number(clip.match(/inset\(([\d.]+)%/)?.[1] || 0),
+        fundo: Number(getComputedStyle(painel, '::backdrop').opacity),
+        fechar: Number(getComputedStyle(fechar).opacity),
+        caixa: [x, y, width, height], aberto: painel.open,
+      }
+    }
+    const capturar = async () => {
+      const estados = [amostra()]
+      const inicio = performance.now()
+      while (performance.now() - inicio < 430) {
+        await new Promise(requestAnimationFrame)
+        if (painel.open) estados.push(amostra())
+      }
+      return estados
+    }
+
+    const rolagem = window.scrollY
+    gatilho.click()
+    const entrada = await capturar()
+    await Promise.allSettled(painel.getAnimations({ subtree: true }).map(animacao => animacao.finished))
+    fechar.click()
+    const saida = await capturar()
+    return { entrada, saida, rolagem, rolagemFinal: window.scrollY }
+  })
+  const primeiro = fases.entrada[0]
+  expect(primeiro.recorte).toBeGreaterThan(35)
+  expect(primeiro.fundo).toBeLessThan(.15)
+  expect(primeiro.fechar).toBe(0)
+  expect(fases.entrada.some(estado => estado.recorte > 1 && estado.recorte < 35)).toBe(true)
+  expect(fases.entrada.at(-1)?.recorte).toBeLessThan(1)
+  expect(fases.saida[0].aberto).toBe(true)
+  expect(fases.saida.some(estado => estado.recorte > 1 && estado.recorte < 42)).toBe(true)
+  expect(fases.entrada.every(estado => estado.caixa.every((medida, i) => medida === primeiro.caixa[i]))).toBe(true)
+  expect(fases.rolagem).toBe(fases.rolagemFinal)
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Solicitar orçamento', exact: true })).toBeFocused()
+})
+
+test('fechamento durante a entrada e reabertura com redução de movimento', async ({ page }) => {
+  const gatilho = page.getByRole('button', { name: 'Solicitar orçamento', exact: true })
+  const painel = page.locator('#orcamento')
+  await gatilho.click()
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Escape')
+  await expect(painel).toBeHidden()
+  await expect(gatilho).toBeFocused()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await gatilho.click()
+  await expect(painel).toBeVisible()
+  await expect(painel).toHaveCSS('clip-path', 'none')
+  await page.keyboard.press('Escape')
+  await expect(painel).toBeHidden()
 })

@@ -1,4 +1,4 @@
-import { categorias, condicoes, periodo, whatsapp } from './conteudo'
+import { categorias, condicoes, periodo, saudacaoWhatsApp, whatsapp } from './conteudo'
 import { ativarLinkComoBotao, prepararDialogo } from './dialogo'
 
 const calendario = new Intl.DateTimeFormat('en', {
@@ -42,7 +42,7 @@ export function iniciarOrcamento() {
     evento: formulario.querySelector<HTMLElement>('[data-evento]')!,
     dayPet: formulario.querySelector<HTMLElement>('[data-day-pet]')!,
   }
-  const abrir = prepararDialogo(dialogo)
+  const abrir = prepararDialogo(dialogo, true)
   const petEscolhido = () => categoria.value === 'day-pet'
   const campos = [nome, telefone, categoria, outro, data, pessoas, caes, tutores]
   type Campo = typeof campos[number]
@@ -111,6 +111,7 @@ export function iniciarOrcamento() {
   for (const gatilho of document.querySelectorAll<HTMLAnchorElement>('[data-quote]')) {
     gatilho.setAttribute('aria-haspopup', 'dialog')
     ativarLinkComoBotao(gatilho, () => {
+      if (dialogo.open) return
       if (gatilho.dataset.quote) {
         categoria.value = gatilho.dataset.quote
         erro(categoria, '')
@@ -132,6 +133,7 @@ export function iniciarOrcamento() {
 
   formulario.addEventListener('submit', evento => {
     evento.preventDefault()
+    if (dialogo.dataset.morph === 'saida') return
     data.min = hoje()
     let primeiroErro: Campo | undefined
     for (const campo of campos) {
@@ -143,7 +145,7 @@ export function iniciarOrcamento() {
     }
 
     const dataFormatada = semData.checked ? 'Ainda não defini' : data.value.split('-').reverse().join('/')
-    const saudacao = `Oi, pessoal do Sítio Paraíso! Aqui é ${nome.value.trim()}.`
+    const saudacao = `${saudacaoWhatsApp} Aqui é ${nome.value.trim()}.`
     const meuWhatsApp = `Meu WhatsApp: ${telefone.value.trim()}`
     const encontro = categoria.value === 'outro' ? outro.value.trim() : categorias.find(item => item.id === categoria.value)!.nome
     const mensagem = petEscolhido() ? [

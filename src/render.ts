@@ -1,6 +1,6 @@
 import {
   avaliacoes, categorias, condicoes, contatos, duvidas, editoriais, fraseAgendamento,
-  galeria, hero, mensagemDayPet, mensagemDireta, menu, outrosCantos, site, textoClube, whatsapp,
+  galeria, hero, mensagemDayPet, mensagemDireta, menu, site, textoClube, whatsapp,
 } from './conteudo.ts'
 import type { Foto } from './conteudo.ts'
 
@@ -15,19 +15,23 @@ function fotoHtml(foto: Foto, alt = foto.alt) {
   return `<img src="${escapar(arquivo)}" width="${largura}" height="${altura}" alt="${escapar(alt)}" loading="lazy" decoding="async" draggable="false" style="--foto-pos:${posicao};--foto-pos-movel:${posicaoMovel}">`
 }
 
-function itensGaleria(fotos: Foto[], grupo: 'galeria' | 'cantos') {
-  return fotos.map((foto, indice) => `
-    <a class="photo-link" href="${escapar(foto.arquivo)}" data-group="${grupo}" data-photo="${indice}" aria-label="Ampliar foto. ${escapar(foto.legenda)}">${fotoHtml(foto)}</a>`).join('')
+function itensGaleria() {
+  return galeria.map((foto, indice) => `
+    <a class="photo-link" href="${escapar(foto.arquivo)}" data-photo="${indice}" aria-label="Ampliar foto. ${escapar(foto.legenda)}">${fotoHtml(foto)}</a>`).join('')
 }
 
 function mosaico() {
   return categorias.map(categoria => {
     const foto = { ...categoria, arquivo: `/images/eventos/${categoria.id}.jpg`, legenda: categoria.nome }
     const link = whatsapp(categoria.id === 'day-pet' ? mensagemDayPet : undefined)
+    const descricaoId = `descricao-${categoria.id}`
     return `
-      <a class="event-link" href="${escapar(link)}" ${externo} data-quote="${categoria.id}" aria-label="${escapar(categoria.nome)}">
+      <a class="event-link" href="${escapar(link)}" ${externo} data-quote="${categoria.id}" aria-label="${escapar(categoria.nome)}" aria-describedby="${descricaoId}">
         ${fotoHtml(foto)}
-        <span>${escapar(categoria.nome)}</span>
+        <div class="event-caption">
+          <span class="event-title">${escapar(categoria.nome)}</span>
+          <p class="event-description" id="${descricaoId}">${escapar(categoria.descricao)}</p>
+        </div>
       </a>`
   }).join('')
 }
@@ -65,8 +69,7 @@ export function renderizar(html: string, origem: string, indexavel: boolean) {
     FOTO_APRESENTACAO: fotoHtml(editoriais.apresentacao),
     FOTO_ENCERRAMENTO: fotoHtml(editoriais.encerramento),
     MOSAICO: mosaico(),
-    FOTOS: itensGaleria(galeria, 'galeria'),
-    OUTROS_CANTOS: itensGaleria(outrosCantos, 'cantos'),
+    FOTOS: itensGaleria(),
     TOTAL_FOTOS: String(galeria.length).padStart(2, '0'),
     NOTA: escapar(avaliacoes.nota),
     TOTAL_AVALIACOES: escapar(avaliacoes.quantidade),
@@ -85,6 +88,7 @@ export function renderizar(html: string, origem: string, indexavel: boolean) {
     WHATSAPP_DIRETO: escapar(whatsapp(mensagemDireta)),
     TELEFONE_LINK: `tel:+${contatos.numero}`,
     TELEFONE: escapar(contatos.telefoneVisivel),
+    EMAIL: escapar(contatos.email),
     INSTAGRAM: escapar(contatos.instagram),
     FACEBOOK: escapar(contatos.facebook),
     ANO: ano,

@@ -1,5 +1,5 @@
 import { arrasteHorizontal } from './arraste'
-import { galeria, outrosCantos } from './conteudo'
+import { galeria } from './conteudo'
 import { ativarLinkComoBotao, prepararDialogo } from './dialogo'
 
 export function iniciarGaleria(movimentoReduzido: MediaQueryList) {
@@ -114,34 +114,18 @@ export function iniciarAmpliacao() {
   const imagem = document.querySelector<HTMLImageElement>('#foto-ampliada')!
   const legenda = document.querySelector<HTMLElement>('#legenda-ampliacao')!
   const fechar = dialogo.querySelector<HTMLButtonElement>('[data-close]')!
-  const controles = [...dialogo.querySelectorAll<HTMLButtonElement>('[data-lightbox-step]')]
   const abrir = prepararDialogo(dialogo)
-  let grupo = galeria
-  let indice = 0
 
-  function mostrar() {
-    const foto = grupo[indice]
-    imagem.width = foto.largura
-    imagem.height = foto.altura
-    imagem.alt = foto.alt
-    imagem.src = foto.arquivo
-    legenda.textContent = foto.legenda
-    controles[0].setAttribute('aria-disabled', String(indice === 0))
-    controles[1].setAttribute('aria-disabled', String(indice === grupo.length - 1))
-  }
-
-  for (const foto of document.querySelectorAll<HTMLAnchorElement>('.photo-link')) {
-    foto.setAttribute('aria-haspopup', 'dialog')
-    ativarLinkComoBotao(foto, () => {
-      grupo = foto.dataset.group === 'cantos' ? outrosCantos : galeria
-      indice = Number(foto.dataset.photo)
-      mostrar()
-      abrir(foto, fechar)
+  for (const slide of document.querySelectorAll<HTMLAnchorElement>('.gallery-rail .photo-link')) {
+    slide.setAttribute('aria-haspopup', 'dialog')
+    ativarLinkComoBotao(slide, () => {
+      const foto = galeria[Number(slide.dataset.photo)]
+      imagem.width = foto.largura
+      imagem.height = foto.altura
+      imagem.alt = foto.alt
+      imagem.src = foto.arquivo
+      legenda.textContent = foto.legenda
+      abrir(slide, fechar)
     })
   }
-  for (const botao of controles) botao.addEventListener('click', () => {
-    if (botao.getAttribute('aria-disabled') === 'true') return
-    indice += Number(botao.dataset.lightboxStep)
-    mostrar()
-  })
 }

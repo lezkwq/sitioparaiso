@@ -54,47 +54,39 @@
           <img class="editorial-symbol" src="{{SIMBOLO}}" alt="" width="180" height="180" loading="lazy" decoding="async">
         </div>
         <div class="editorial-copy" data-reveal>
-          <h2 id="titulo-sitio">Um dia no Sítio Paraíso</h2>
-          <div class="editorial-text reveal-copy">
-            <p>Quem chega primeiro já pode escolher o lugar da mesa. Da varanda, dá pra ver o verde do sítio e acompanhar a movimentação de quem vai pro campo.</p>
-            <p>Enquanto a bola rola, tem gente na piscina e tem quem prefira ficar perto da churrasqueira, colocando a conversa em dia. Aqui em Marituba, a ideia é essa mesmo. Reunir a turma e passar o dia junto.</p>
+          <h2 id="titulo-sitio" data-whisper>Um dia no Sítio Paraíso</h2>
+          <div class="editorial-text">
+            <p data-whisper>Quem chega primeiro já pode escolher o lugar da mesa. Da varanda, dá pra ver o verde do sítio e acompanhar a movimentação de quem vai pro campo.</p>
+            <p data-whisper>Enquanto a bola rola, tem gente na piscina e tem quem prefira ficar perto da churrasqueira, colocando a conversa em dia. Aqui em Marituba, a ideia é essa mesmo. Reunir a turma e passar o dia junto.</p>
           </div>
         </div>
       </section>
 
       <section id="eventos" class="section" aria-labelledby="titulo-eventos">
         <div class="section-intro container" data-reveal>
-          <h2 id="titulo-eventos">Quem vem com você?</h2>
-          <p class="editorial-text reveal-copy">Pode ser a família toda, o pessoal do trabalho ou a turma da igreja. Escolha o encontro que você está planejando pra conversar com a gente sobre a data.</p>
+          <h2 id="titulo-eventos" data-whisper>Quem vem com você?</h2>
+          <p class="editorial-text" data-whisper>Pode ser a família toda, o pessoal do trabalho ou a turma da igreja. Escolha o encontro que você está planejando pra conversar com a gente sobre a data.</p>
         </div>
         <div class="event-grid" aria-label="Tipos de encontro">{{MOSAICO}}</div>
       </section>
 
       <section id="estrutura" class="section" aria-labelledby="titulo-estrutura">
         <div class="section-intro container" data-reveal>
-          <h2 id="titulo-estrutura">Por dentro do Paraíso</h2>
-          <p class="editorial-text reveal-copy">São duas piscinas, uma delas com toboágua infantil, além do parquinho, do campo de futebol e do espaço de areia. Na área coberta, tem churrasqueira, fogão, freezer, mesas e cadeiras de plástico.</p>
+          <h2 id="titulo-estrutura" data-whisper>Por dentro do Paraíso</h2>
+          <p class="editorial-text" data-whisper>São duas piscinas, uma delas com toboágua infantil, além do parquinho, do campo de futebol e do espaço de areia. Na área coberta, tem churrasqueira, fogão, freezer, mesas e cadeiras de plástico.</p>
         </div>
         <div class="gallery-window">
           <div class="gallery-rail" id="faixa-de-fotos" tabindex="0" role="region" aria-label="Faixa de fotos do sítio">{{FOTOS}}</div>
           <button class="gallery-arrow gallery-previous" type="button" aria-label="Foto anterior" aria-controls="faixa-de-fotos" hidden></button>
           <button class="gallery-arrow gallery-next" type="button" aria-label="Próxima foto" aria-controls="faixa-de-fotos" hidden></button>
         </div>
-        <div class="gallery-more container">
-          <span class="gallery-count" aria-live="polite" aria-atomic="true">01 / {{TOTAL_FOTOS}}</span>
-          <details class="gallery-details">
-            <summary>Ver todas</summary>
-            <div class="photo-grid" aria-label="Todas as fotos da faixa">{{FOTOS}}</div>
-            <h3>Mais cantos do sítio</h3>
-            <div class="photo-grid other-photos">{{OUTROS_CANTOS}}</div>
-          </details>
-        </div>
+        <p class="gallery-count" aria-live="polite" aria-atomic="true">01 / {{TOTAL_FOTOS}}</p>
       </section>
 
       <section id="avaliacoes" class="section container reviews" aria-labelledby="titulo-avaliacoes">
         <div class="section-intro" data-reveal>
-          <h2 id="titulo-avaliacoes">Quem já passou o dia aqui</h2>
-          <p class="reviews-rating reveal-copy"><span>{{NOTA}}</span><span>{{TOTAL_AVALIACOES}}</span></p>
+          <h2 id="titulo-avaliacoes" data-whisper>Quem já passou o dia aqui</h2>
+          <p class="reviews-rating"><span>{{NOTA}}</span><span>{{TOTAL_AVALIACOES}}</span></p>
         </div>
         <div class="review-stage" aria-live="polite" aria-atomic="true">{{RELATOS}}</div>
         <div class="review-controls" aria-label="Escolher um relato" hidden>{{CONTROLES_RELATOS}}</div>
@@ -103,9 +95,9 @@
 
       <section id="localizacao" class="section location" aria-labelledby="titulo-localizacao">
         <div class="section-intro container" data-reveal>
-          <h2 id="titulo-localizacao">Como chegar ao Sítio Paraíso</h2>
-          <div class="editorial-text reveal-copy">
-            <p>Ficamos em Marituba, na região de Decouville. Toque no endereço pra abrir a rota no Google Maps.</p>
+          <h2 id="titulo-localizacao" data-whisper>Como chegar ao Sítio Paraíso</h2>
+          <div class="editorial-text">
+            <p data-whisper>Ficamos em Marituba, na região de Decouville. Toque no endereço pra abrir a rota no Google Maps.</p>
             <address><a class="location-address" href="{{MAPA}}" target="_blank" rel="noopener noreferrer">{{ENDERECO}}</a></address>
           </div>
         </div>
@@ -113,15 +105,15 @@
       </section>
 
       <section id="duvidas" class="section container faq" aria-labelledby="titulo-duvidas">
-        <div class="section-intro" data-reveal><h2 id="titulo-duvidas">Antes de escolher a data</h2></div>
+        <div class="section-intro" data-reveal><h2 id="titulo-duvidas" data-whisper>Antes de escolher a data</h2></div>
         <div class="faq-list">{{FAQ}}</div>
       </section>
 
       <section id="encerramento" class="section container editorial final-section" aria-labelledby="titulo-encerramento">
         <div class="editorial-image" data-reveal="photo">{{FOTO_ENCERRAMENTO}}</div>
         <div class="editorial-copy" data-reveal>
-          <h2 id="titulo-encerramento">Já sabe quem vai levar pro Paraíso?</h2>
-          <p class="editorial-text reveal-copy">Conta pra gente o dia que você está pensando e quantas pessoas vão com você. A gente confere a agenda e combina os detalhes pelo WhatsApp.</p>
+          <h2 id="titulo-encerramento" data-whisper>Já sabe quem vai levar pro Paraíso?</h2>
+          <p class="editorial-text" data-whisper>Conta pra gente o dia que você está pensando e quantas pessoas vão com você. A gente confere a agenda e combina os detalhes pelo WhatsApp.</p>
           <a class="button reveal-action" href="{{WHATSAPP}}" target="_blank" rel="noopener noreferrer" data-quote>Quero passar o dia no Paraíso</a>
         </div>
       </section>
@@ -134,6 +126,7 @@
         <address>
           <a href="{{MAPA}}" target="_blank" rel="noopener noreferrer">{{ENDERECO}}</a>
           <a href="{{TELEFONE_LINK}}">{{TELEFONE}}</a>
+          <a class="footer-email" href="mailto:{{EMAIL}}">{{EMAIL}}</a>
           <span class="footer-social"><a href="{{INSTAGRAM}}" target="_blank" rel="noopener noreferrer">Instagram</a><a href="{{FACEBOOK}}" target="_blank" rel="noopener noreferrer">Facebook</a></span>
         </address>
         <small>© <span data-year>{{ANO}}</span> Sítio Paraíso</small>
@@ -215,10 +208,6 @@
         <img id="foto-ampliada" alt="">
         <figcaption id="legenda-ampliacao" aria-live="polite"></figcaption>
       </figure>
-      <div class="lightbox-controls">
-        <button type="button" data-lightbox-step="-1">Foto anterior</button>
-        <button type="button" data-lightbox-step="1">Próxima foto</button>
-      </div>
     </dialog>
   </body>
 </html>

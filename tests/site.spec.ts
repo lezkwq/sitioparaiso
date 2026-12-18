@@ -1,16 +1,19 @@
 import { readFile, readdir } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import { categorias, contatos, editoriais, galeria, hero, outrosCantos, site } from '../src/conteudo'
+import { categorias, contatos, editoriais, galeria, hero, site } from '../src/conteudo'
 
 async function abrirPagina(page: Page) {
-  await page.route(/^https:\/\/www\.google\.com\/maps\?/, route => route.fulfill({
+  await page.route(/^https:\/\/www\.google\.com\/maps\/embed\?/, route => route.fulfill({
     contentType: 'text/html', body: '<!doctype html><title>Mapa durante os testes locais</title>',
   }))
   await page.goto('/')
 }
 
-const tamanhos = [[1440, 900], [1366, 768], [1024, 768], [390, 844], [360, 800]] as const
+const tamanhos = [
+  [1920, 1080], [1440, 900], [1366, 768], [1024, 768], [768, 1024],
+  [430, 932], [414, 896], [390, 844], [375, 812], [360, 800],
+] as const
 
 for (const [width, height] of tamanhos) {
   test(`Hero e layout em ${width} × ${height}`, async ({ page }) => {
@@ -27,6 +30,9 @@ for (const [width, height] of tamanhos) {
     const largura = await page.evaluate(() => ({ tela: document.documentElement.clientWidth, documento: document.documentElement.scrollWidth }))
     expect(largura.documento).toBe(largura.tela)
     expect(await page.locator('.hero').evaluate(elemento => elemento.clientHeight)).toBeGreaterThanOrEqual(height)
+    const mosaico = page.locator('.event-grid')
+    await expect(mosaico.locator('.event-description')).toHaveText(categorias.map(item => item.descricao))
+    await expect(mosaico).toHaveCSS('row-gap', width <= 660 ? '18px' : 'normal')
     const cta = page.getByRole('button', { name: 'Solicitar orçamento', exact: true })
     await expect(cta).toBeInViewport({ ratio: 1 })
     const rolagem = await page.evaluate(() => window.scrollY)
@@ -65,13 +71,27 @@ test('menu compacto, âncoras e primeiro toque no mosaico', async ({ browser, ba
 test('movimento de entrada, zoom isolado e preferência por movimento reduzido', async ({ page }) => {
   await abrirPagina(page)
   const apresentacao = page.locator('#o-sitio')
-  await apresentacao.scrollIntoViewIfNeeded()
-  await expect(apresentacao.locator('.editorial-copy')).toHaveClass(/is-revealed/)
+  const titulo = apresentacao.getByRole('heading', { name: 'Um dia no Sítio Paraíso' })
+  await page.evaluate(() => document.fonts.ready.then(() => undefined))
+  await titulo.evaluate(el => window.scrollBy(0, el.getBoundingClientRect().top - window.innerHeight * .95))
+  await expect(titulo).toHaveAttribute('data-whisper-pending', '')
+  await titulo.evaluate(el => window.scrollBy(0, el.getBoundingClientRect().top - window.innerHeight * .78))
+  await expect(titulo.locator('.whisper-layer > span')).toHaveCount(5)
+  await expect(titulo).toHaveAccessibleName('Um dia no Sítio Paraíso')
+  const tempos = await titulo.locator('.whisper-layer > span').evaluateAll(palavras => palavras.map(palavra => {
+    const efeito = palavra.getAnimations()[0].effect as KeyframeEffect
+    return [efeito.getTiming().delay, efeito.getTiming().duration, efeito.getKeyframes()[0].transform]
+  }))
+  expect(tempos).toEqual([0, 100, 200, 300, 400].map(delay => [delay, 500, 'translateX(-20px)']))
+  await expect(titulo.locator('.whisper-layer')).toHaveCount(0)
   await expect(apresentacao.locator('.editorial-image')).toHaveClass(/is-revealed/)
-  await expect(apresentacao.locator('h2')).toHaveCSS('animation-duration', '0.75s')
   const [primeiro, segundo] = await page.locator('.event-link').all()
+  await primeiro.scrollIntoViewIfNeeded()
+  const legenda = primeiro.locator('.event-caption')
+  const posicao = await legenda.boundingBox()
   await primeiro.hover()
   await expect(primeiro.locator('img')).toHaveCSS('transform', /matrix\(1\.055,/)
+  expect(await legenda.boundingBox()).toEqual(posicao)
   await expect(segundo.locator('img')).toHaveCSS('transform', 'none')
   await page.mouse.move(0, 0)
   await expect(primeiro.locator('img')).toHaveCSS('transform', 'none')
@@ -80,7 +100,9 @@ test('movimento de entrada, zoom isolado e preferência por movimento reduzido',
   await expect(segundo.locator('img')).toHaveCSS('transform', /matrix\(1\.055,/)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(segundo.locator('img')).toHaveCSS('transform', 'none')
-  await expect(apresentacao.locator('h2')).toHaveCSS('animation-name', 'none')
+  await titulo.scrollIntoViewIfNeeded()
+  await expect(titulo.locator('.whisper-layer')).toHaveCount(0)
+  await expect(titulo).toHaveCSS('opacity', '1')
 })
 
 test('faixa de fotos por botões, teclado, arraste, trackpad e ampliação', async ({ page }) => {
@@ -91,15 +113,17 @@ test('faixa de fotos por botões, teclado, arraste, trackpad e ampliação', asy
   const anterior = page.locator('.gallery-previous')
   const proxima = page.locator('.gallery-next')
   await expect(anterior).toBeHidden()
-  await expect(contador).toHaveText('01 / 11')
+  await expect(contador).toHaveText('01 / 14')
+  await expect(faixa.getByRole('button')).toHaveCount(14)
+  await expect(page.getByText(/^(Ver todas|Ver menos|Mais cantos do sítio)$/)).toHaveCount(0)
   await proxima.click()
-  await expect(contador).toHaveText('02 / 11')
+  await expect(contador).toHaveText('02 / 14')
   await expect(page.locator('#ampliacao')).toBeHidden()
   await expect(anterior).toBeVisible()
   await expect(faixa).not.toHaveClass(/is-moving/)
   await faixa.press('End')
   await expect(proxima).toBeHidden()
-  await expect(contador).toHaveText('08 / 11')
+  await expect(contador).toHaveText('11 / 14')
   expect(await faixa.evaluate(el => Math.abs(el.scrollWidth - el.clientWidth - el.scrollLeft))).toBeLessThan(2)
   await faixa.press('Home')
   await expect(anterior).toBeHidden()
@@ -109,32 +133,72 @@ test('faixa de fotos por botões, teclado, arraste, trackpad e ampliação', asy
   await page.mouse.down()
   await page.mouse.move(box.x + 145, box.y + 92, { steps: 12 })
   await page.mouse.up()
-  await expect(contador).toHaveText('02 / 11')
+  await expect(contador).toHaveText('02 / 14')
   await expect(faixa).not.toHaveClass(/is-moving/)
   await expect(page.locator('#ampliacao')).toBeHidden()
   await page.mouse.wheel(365, 0)
-  await expect(contador).toHaveText('03 / 11')
+  await expect(contador).toHaveText('03 / 14')
   const foto = faixa.getByRole('button', { name: 'Ampliar foto. Mesas da área coberta' })
   await foto.click()
   await expect(page.getByRole('dialog', { name: 'Mesas da área coberta' })).toBeVisible()
   await expect(page.locator('#foto-ampliada')).toHaveCSS('object-fit', 'contain')
-  await page.locator('[data-lightbox-step="1"]').click()
-  await expect(page.locator('#legenda-ampliacao')).toHaveText('Campo de futebol')
   await page.keyboard.press('Escape')
   await expect(foto).toBeFocused()
-  await page.getByText('Ver todas', { exact: true }).click()
-  await expect(page.locator('.photo-grid').first().getByRole('button')).toHaveCount(11)
-  await expect(page.getByRole('heading', { name: 'Mais cantos do sítio' })).toBeVisible()
-  const canto = page.getByRole('button', { name: 'Ampliar foto. Alameda de coqueiros' })
+  await faixa.press('End')
+  await expect(proxima).toBeHidden()
+  const slides = faixa.getByRole('button')
+  const cantos = ['Balanços no jardim', 'Alameda de coqueiros', 'Gramado entre coqueiros']
+  for (const [i, legenda] of cantos.entries()) await expect(slides.nth(11 + i)).toHaveAccessibleName(`Ampliar foto. ${legenda}`)
+  const canto = faixa.getByRole('button', { name: 'Ampliar foto. Alameda de coqueiros' })
   await canto.click()
   await expect(page.getByRole('dialog', { name: 'Alameda de coqueiros' })).toBeVisible()
   await page.getByRole('button', { name: 'Fechar' }).click()
   await expect(canto).toBeFocused()
   await page.setViewportSize({ width: 390, height: 844 })
   await faixa.press('End')
-  await expect(contador).toHaveText('11 / 11')
+  await expect(contador).toHaveText('14 / 14')
   await expect(proxima).toBeHidden()
   expect(await faixa.evaluate(el => el.firstElementChild!.clientWidth / el.clientWidth)).toBeCloseTo(1 / 1.15, 2)
+})
+
+test('fotos entram em sequência e permanecem nítidas ao voltar na faixa', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await abrirPagina(page)
+  const faixa = page.locator('.gallery-rail')
+  const fotos = faixa.locator('img')
+  await expect(faixa).toHaveClass(/gallery-entry-pending/)
+  await faixa.evaluate(el => el.scrollIntoView({ block: 'center' }))
+  await expect.poll(() => fotos.evaluateAll(imagens => imagens.slice(0, 5).map(imagem => {
+    const efeito = imagem.getAnimations()[0]?.effect as KeyframeEffect | undefined
+    const inicio = efeito?.getKeyframes()[0]
+    return efeito ? [efeito.getTiming().delay, efeito.getTiming().duration, inicio?.filter] : null
+  }))).toEqual([[0, 580, 'blur(10px)'], [90, 580, 'blur(10px)'], [180, 580, 'blur(10px)'], [270, 580, 'blur(10px)'], null])
+  await expect.poll(() => fotos.first().evaluate(img => img.getAnimations().length)).toBe(0)
+  await expect(fotos.first()).toHaveCSS('filter', 'none')
+
+  const duranteNavegacao = await faixa.evaluate(async el => {
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }))
+    const opacidades: string[] = []
+    while (el.classList.contains('is-moving')) {
+      await new Promise(requestAnimationFrame)
+      if (!el.classList.contains('is-moving') || el.scrollLeft < el.clientWidth) continue
+      const bordas = el.getBoundingClientRect()
+      for (const foto of el.querySelectorAll('img')) {
+        const { left, right } = foto.getBoundingClientRect()
+        if (right > bordas.left && left < bordas.right) opacidades.push(getComputedStyle(foto).opacity)
+      }
+    }
+    return opacidades
+  })
+  expect(duranteNavegacao.length).toBeGreaterThan(0)
+  expect(duranteNavegacao.every(opacidade => opacidade === '1')).toBe(true)
+  await expect.poll(() => fotos.last().evaluate(img => img.getAnimations().length)).toBe(1)
+  await expect.poll(() => fotos.last().evaluate(img => img.getAnimations().length)).toBe(0)
+  await expect(fotos.last()).toHaveCSS('filter', 'none')
+  await faixa.press('Home')
+  await expect(page.locator('.gallery-count')).toHaveText('01 / 14')
+  await expect(fotos.first()).toHaveCSS('transform', 'none')
+  await expect(fotos.first()).toHaveCSS('opacity', '1')
 })
 
 test('deslize nativo por toque na faixa de fotos', async ({ browser, baseURL }) => {
@@ -151,7 +215,7 @@ test('deslize nativo por toque na faixa de fotos', async ({ browser, baseURL }) 
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: toque(x) })
   }
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-  await expect(page.locator('.gallery-count')).not.toHaveText('01 / 11')
+  await expect(page.locator('.gallery-count')).not.toHaveText('01 / 14')
   await expect(page.locator('#ampliacao')).toBeHidden()
   await context.close()
 })
@@ -181,7 +245,9 @@ test('avaliações, perguntas, mapa e destinos completos', async ({ page }) => {
   const faq = page.getByRole('link', { name: 'agendamento prévio pelo WhatsApp' })
   const direto = new URL((await faq.getAttribute('href'))!)
   expect(`${direto.origin}${direto.pathname}`).toBe('https://wa.me/5591984029921')
-  expect(direto.searchParams.get('text')).toBe('Oi, pessoal do Sítio Paraíso!\nQueria agendar o Day Pet.\nQuais são os próximos dias disponíveis?')
+  expect(direto.searchParams.get('text')).toBe('Oi Gabriel!\nQueria agendar o Day Pet.\nQuais são os próximos dias disponíveis?')
+  const diaPet = new URL((await page.locator('[data-quote="day-pet"]').getAttribute('href'))!)
+  expect(diaPet.href).toBe(direto.href)
   await expect.poll(() => page.locator('#resposta-0').evaluate(el => el.getBoundingClientRect().height)).toBe(0)
   await perguntas.nth(3).click()
   await expect(perguntas.nth(3)).toHaveAttribute('aria-expanded', 'false')
@@ -192,12 +258,14 @@ test('avaliações, perguntas, mapa e destinos completos', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Instagram' })).toHaveAttribute('href', 'https://www.instagram.com/o.sitioparaiso/')
   await expect(page.getByRole('link', { name: 'Facebook' })).toHaveAttribute('href', 'https://www.facebook.com/people/S%C3%ADtio-Para%C3%ADso/100085682538444/?ref=PROFILE_EDIT_xav_ig_profile_page_web#')
   await expect(page.getByRole('link', { name: '(91) 98402-9921' })).toHaveAttribute('href', 'tel:+5591984029921')
+  await expect(page.locator('footer').getByRole('link', { name: contatos.email })).toHaveAttribute('href', 'mailto:gabrielcoelho.schiochet@gmail.com')
+  await expect(page.getByRole('link', { name: contatos.email })).toHaveCount(1)
   const mapa = page.locator('iframe[title="Mapa do Sítio Paraíso em Marituba, Pará"]')
-  await expect(mapa).toHaveAttribute('src', 'https://www.google.com/maps?q=-1.3862959,-48.3274526&z=16&output=embed')
+  await expect(mapa).toHaveAttribute('src', /^https:\/\/www\.google\.com\/maps\/embed\?pb=.*0x92a4f5763e0fd1c7%3A0x7d5e7858198d749c/)
   await expect(mapa).toHaveAttribute('loading', 'lazy')
   const flutuante = new URL((await page.locator('.floating-contact').getAttribute('href'))!)
   expect(flutuante.pathname).toBe('/5591984029921')
-  expect(flutuante.searchParams.get('text')).toBe('Oi, pessoal do Sítio Paraíso! Queria tirar uma dúvida sobre o espaço.')
+  expect(flutuante.searchParams.get('text')).toBe('Oi Gabriel! Queria tirar uma dúvida sobre o espaço.')
 })
 
 test('atalho flutuante respeita a primeira dobra, o diálogo e o mapa', async ({ page }) => {
@@ -242,8 +310,8 @@ test('HTML inicial, fontes locais e alternativa sem JavaScript', async ({ browse
   await expect(fallback.getByRole('link', { name: 'Solicitar orçamento' })).toHaveAttribute('href', 'https://wa.me/5591984029921')
   await expect(fallback.getByRole('heading', { name: 'Um dia no Sítio Paraíso' })).toBeVisible()
   await expect(fallback.getByRole('link', { name: 'agendamento prévio pelo WhatsApp' })).toBeVisible()
-  await fallback.getByText('Ver todas', { exact: true }).click()
-  await expect(fallback.getByRole('heading', { name: 'Mais cantos do sítio' })).toBeVisible()
+  await expect(fallback.locator('.gallery-rail .photo-link')).toHaveCount(14)
+  await expect(fallback.locator('.gallery-rail img').first()).toHaveCSS('opacity', '1')
   await semJS.close()
 })
 
@@ -252,7 +320,7 @@ test('cada imagem versionada responde com MIME, assinatura e dimensões corretas
   const arquivos = (await readdir(raiz, { recursive: true, withFileTypes: true }))
     .filter(item => item.isFile() && /\.(jpg|png)$/.test(item.name))
   const dimensoes = Object.fromEntries([
-    ...Object.values(hero), ...Object.values(editoriais), ...galeria, ...outrosCantos,
+    ...Object.values(hero), ...Object.values(editoriais), ...galeria,
     ...categorias.map(categoria => ({ ...categoria, arquivo: `/images/eventos/${categoria.id}.jpg` })),
     ...site.favicons.map(({ arquivo, tamanho }) => ({ arquivo, largura: tamanho, altura: tamanho })),
     { arquivo: site.marca, largura: 278, altura: 333 },

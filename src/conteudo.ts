@@ -20,11 +20,12 @@ export const site = {
 export const contatos = {
   numero: '5591984029921',
   telefoneVisivel: '(91) 98402-9921',
+  email: 'gabrielcoelho.schiochet@gmail.com',
   instagram: 'https://www.instagram.com/o.sitioparaiso/',
   facebook: 'https://www.facebook.com/people/S%C3%ADtio-Para%C3%ADso/100085682538444/?ref=PROFILE_EDIT_xav_ig_profile_page_web#',
   endereco: 'Rua Nova, 15, Santa Clara Mtub, Marituba, PA, 67200-000',
   mapa: 'https://www.google.com/maps/place/S%C3%ADtio+Para%C3%ADso/@-1.3863565,-48.3271649,15z/data=!4m15!1m8!3m7!1s0x92a4f5763e0fd1c7:0x7d5e7858198d749c!2zU8OtdGlvIFBhcmHDrXNv!8m2!3d-1.3862959!4d-48.3274526!10e5!16s%2Fg%2F11vhk3z41_!3m5!1s0x92a4f5763e0fd1c7:0x7d5e7858198d749c!8m2!3d-1.3862959!4d-48.3274526!16s%2Fg%2F11vhk3z41_?entry=ttu&g_ep=EgoyMDI2MTIxNS4wIKXMDSoASAFQAw%3D%3D',
-  mapaEmbed: 'https://www.google.com/maps?q=-1.3862959,-48.3274526&z=16&output=embed',
+  mapaEmbed: 'https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d7977.300836070382!2d-48.3271649!3d-1.3863565!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x92a4f5763e0fd1c7%3A0x7d5e7858198d749c!2zU8OtdGlvIFBhcmHDrXNv!5e0!3m2!1spt-BR!2sbr!4v1797556085256!5m2!1spt-BR!2sbr',
 }
 
 export function whatsapp(mensagem?: string) {
@@ -32,8 +33,9 @@ export function whatsapp(mensagem?: string) {
   return mensagem ? `${destino}?text=${encodeURIComponent(mensagem)}` : destino
 }
 
-export const mensagemDireta = 'Oi, pessoal do Sítio Paraíso! Queria tirar uma dúvida sobre o espaço.'
-export const mensagemDayPet = 'Oi, pessoal do Sítio Paraíso!\nQueria agendar o Day Pet.\nQuais são os próximos dias disponíveis?'
+export const saudacaoWhatsApp = 'Oi Gabriel!'
+export const mensagemDireta = `${saudacaoWhatsApp} Queria tirar uma dúvida sobre o espaço.`
+export const mensagemDayPet = `${saudacaoWhatsApp}\nQueria agendar o Day Pet.\nQuais são os próximos dias disponíveis?`
 
 export const menu = [
   ['o-sitio', 'O Sítio'], ['eventos', 'Eventos'], ['estrutura', 'Estrutura'],
@@ -57,12 +59,36 @@ export const editoriais: Record<'apresentacao' | 'encerramento', Foto> = {
 }
 
 export const categorias = [
-  { id: 'aniversarios', nome: 'Aniversários', largura: 874, altura: 1092, alt: 'Mesa de doces decorada com flores brancas', posicao: '50% 57%', posicaoMovel: '50% 54%' },
-  { id: 'festas-infantis', nome: 'Festas infantis', largura: 1440, altura: 1743, alt: 'Decoração infantil com painel e balões coloridos', posicao: '50% 58%', posicaoMovel: '50% 56%' },
-  { id: 'familia-e-amigos', nome: 'Família e amigos', largura: 1094, altura: 1438, alt: 'Carnes na churrasqueira com mesas da varanda ao fundo', posicao: '50% 63%', posicaoMovel: '50% 64%' },
-  { id: 'confraternizacoes', nome: 'Confraternizações', largura: 1096, altura: 1435, alt: 'Mesa comprida com pratos e copos na varanda amarela', posicao: '50% 63%', posicaoMovel: '50% 59%' },
-  { id: 'encontros-religiosos', nome: 'Encontros religiosos', largura: 827, altura: 827, alt: 'Alameda gramada com coqueiros dos dois lados', posicao: '50% 63%', posicaoMovel: '50% 61%' },
-  { id: 'day-pet', nome: 'Day Pet', largura: 1440, altura: 1704, alt: 'Mulher agachada com um cachorro dourado no gramado', posicao: '43% 84%', posicaoMovel: '44% 84%' },
+  {
+    id: 'aniversarios', nome: 'Aniversários',
+    descricao: 'Reúna quem você gosta para comemorar mais um ano de vida.',
+    largura: 874, altura: 1092, alt: 'Mesa de doces decorada com flores brancas', posicao: '50% 57%', posicaoMovel: '50% 54%',
+  },
+  {
+    id: 'festas-infantis', nome: 'Festas infantis',
+    descricao: 'Piscina, parquinho e muito espaço para a criançada brincar.',
+    largura: 1440, altura: 1743, alt: 'Decoração infantil com painel e balões coloridos', posicao: '50% 58%', posicaoMovel: '50% 56%',
+  },
+  {
+    id: 'familia-e-amigos', nome: 'Família e amigos',
+    descricao: 'Um dia de churrasco, piscina e conversa sem pressa.',
+    largura: 1094, altura: 1438, alt: 'Carnes na churrasqueira com mesas da varanda ao fundo', posicao: '50% 63%', posicaoMovel: '50% 64%',
+  },
+  {
+    id: 'confraternizacoes', nome: 'Confraternizações',
+    descricao: 'Reúna a equipe para passar um dia fora da rotina.',
+    largura: 1096, altura: 1435, alt: 'Mesa comprida com pratos e copos na varanda amarela', posicao: '50% 63%', posicaoMovel: '50% 59%',
+  },
+  {
+    id: 'encontros-religiosos', nome: 'Encontros religiosos',
+    descricao: 'Um espaço tranquilo em meio à natureza para reunir sua comunidade.',
+    largura: 827, altura: 827, alt: 'Alameda gramada com coqueiros dos dois lados', posicao: '50% 63%', posicaoMovel: '50% 61%',
+  },
+  {
+    id: 'day-pet', nome: 'Day Pet',
+    descricao: 'Um dia inteiro ao ar livre com seu melhor amigo.',
+    largura: 1440, altura: 1704, alt: 'Mulher agachada com um cachorro dourado no gramado', posicao: '43% 84%', posicaoMovel: '44% 84%',
+  },
 ] as const
 
 const gal = '/images/galeria/'
@@ -79,9 +105,6 @@ export const galeria: Foto[] = [
   { arquivo: `${gal}sombra-dos-coqueiros.jpg`, largura: 1723, altura: 913, legenda: 'Sombra dos coqueiros no gramado', alt: 'Coqueiros no gramado ensolarado com uma bicicleta ao lado', posicao: '62% 50%', posicaoMovel: '62% 50%' },
   { arquivo: `${gal}parquinho-ao-lado-da-casa.jpg`, largura: 1667, altura: 944, legenda: 'Parquinho ao lado da casa', alt: 'Balanços e escorregador em frente à varanda amarela', posicao: '57% 50%', posicaoMovel: '57% 50%' },
   { arquivo: `${gal}cachorro-no-gramado.jpg`, largura: 720, altura: 852, legenda: 'Cachorro no gramado', alt: 'Cachorro dourado deitado na grama olhando para a direita', posicao: '50% 86%', posicaoMovel: '50% 88%' },
-]
-
-export const outrosCantos: Foto[] = [
   { arquivo: `${gal}balancos-no-jardim.jpg`, largura: 1103, altura: 1426, legenda: 'Balanços no jardim', alt: 'Balanços azuis sobre a areia perto da área coberta' },
   { arquivo: `${gal}alameda-de-coqueiros.jpg`, largura: 1096, altura: 1435, legenda: 'Alameda de coqueiros', alt: 'Foto inclinada da fileira de coqueiros no gramado' },
   { arquivo: `${gal}gramado-entre-coqueiros.jpg`, largura: 1440, altura: 1800, legenda: 'Gramado entre coqueiros', alt: 'Gramado visto de lado com coqueiros e sombra junto à cerca' },

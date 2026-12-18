@@ -2,6 +2,7 @@ import { arrasteHorizontal } from './arraste'
 import { condicoes } from './conteudo'
 import { iniciarAmpliacao, iniciarGaleria } from './galeria'
 import { iniciarOrcamento } from './orcamento'
+import { iniciarEntradaDasFotos, iniciarEntradaDasPalavras } from './revelacoes'
 
 function iniciarMenu() {
   const menu = document.querySelector<HTMLElement>('.main-menu')!
@@ -92,7 +93,7 @@ function iniciarRevelacoes() {
       observador.unobserve(entrada.target)
     }
   }, { threshold: .15 })
-  for (const bloco of document.querySelectorAll('[data-reveal]')) observador.observe(bloco)
+  for (const bloco of document.querySelectorAll('[data-reveal="photo"], .final-section [data-reveal]')) observador.observe(bloco)
 }
 
 function iniciarContato() {
@@ -117,16 +118,18 @@ function iniciarContato() {
 
   window.addEventListener('scroll', agendar, { passive: true })
   window.addEventListener('resize', agendar)
-  document.querySelector('.gallery-details')?.addEventListener('toggle', agendar)
   atualizar()
 }
 
+const movimentoReduzido = matchMedia('(prefers-reduced-motion: reduce)')
 iniciarMenu()
 iniciarOrcamento()
-iniciarGaleria(matchMedia('(prefers-reduced-motion: reduce)'))
+iniciarGaleria(movimentoReduzido)
 iniciarAmpliacao()
 iniciarAvaliacoes()
 iniciarDuvidas()
 iniciarContato()
 iniciarRevelacoes()
+iniciarEntradaDasPalavras(movimentoReduzido)
+iniciarEntradaDasFotos(movimentoReduzido)
 document.querySelector('[data-year]')!.textContent = new Intl.DateTimeFormat('pt-BR', { year: 'numeric', timeZone: condicoes.fuso }).format()
