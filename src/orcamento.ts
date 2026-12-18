@@ -1,23 +1,6 @@
 import { categorias, condicoes, periodo, saudacaoWhatsApp, whatsapp } from './conteudo'
+import { amanhaEmBelem, lerData, prepararCampoData } from './data-orcamento'
 import { ativarLinkComoBotao, prepararDialogo } from './dialogo'
-
-const calendario = new Intl.DateTimeFormat('en', {
-  timeZone: condicoes.fuso, year: 'numeric', month: '2-digit', day: '2-digit',
-})
-
-function hoje() {
-  const partes = Object.fromEntries(calendario.formatToParts().map(({ type, value }) => [type, value]))
-  return `${partes.year}-${partes.month}-${partes.day}`
-}
-
-function telefoneValido(telefone: string) {
-  if (!/^\+?[\d().\s-]+$/.test(telefone)) return false
-  const digitos = telefone.replace(/\D/g, '')
-  const nacional = /^[1-9]\d{9,10}$/
-  if (telefone.startsWith('+55')) return nacional.test(digitos.slice(2))
-  if (telefone.startsWith('+')) return /^[1-9]\d{7,14}$/.test(digitos)
-  return nacional.test(digitos) || (digitos.startsWith('55') && nacional.test(digitos.slice(2)))
-}
 
 function quantidadeValida(valor: string) {
   return /^\d+$/.test(valor) && Number.isSafeInteger(Number(valor)) && Number(valor) > 0
@@ -28,10 +11,10 @@ export function iniciarOrcamento() {
   const formulario = document.querySelector<HTMLFormElement>('#formulario-orcamento')!
   const titulo = document.querySelector('#titulo-orcamento')!
   const nome = formulario.querySelector<HTMLInputElement>('#nome')!
-  const telefone = formulario.querySelector<HTMLInputElement>('#telefone')!
   const categoria = formulario.querySelector<HTMLSelectElement>('#categoria')!
   const outro = formulario.querySelector<HTMLInputElement>('#outro')!
   const data = formulario.querySelector<HTMLInputElement>('#data')!
+  const calendario = formulario.querySelector<HTMLInputElement>('#calendario-data')!
   const semData = formulario.querySelector<HTMLInputElement>('#sem-data')!
   const pessoas = formulario.querySelector<HTMLInputElement>('#pessoas')!
   const caes = formulario.querySelector<HTMLInputElement>('#caes')!
@@ -44,7 +27,7 @@ export function iniciarOrcamento() {
   }
   const abrir = prepararDialogo(dialogo, true)
   const petEscolhido = () => categoria.value === 'day-pet'
-  const campos = [nome, telefone, categoria, outro, data, pessoas, caes, tutores]
+  const campos = [nome, categoria, outro, data, pessoas, caes, tutores]
   type Campo = typeof campos[number]
 
   function erro(campo: Campo, mensagem: string) {
@@ -58,12 +41,13 @@ export function iniciarOrcamento() {
 
   function erroDaData() {
     if (semData.checked) return ''
-    if (!data.value) return 'Escolha uma data ou marque “Ainda não defini a data”.'
-    if (data.validity.rangeUnderflow) return 'Escolha uma data a partir de hoje.'
+    const selecionada = lerData(data.value)
+    if (!selecionada) return 'Informe uma data válida no formato DD/MM/AAAA.'
+    if (selecionada.iso < amanhaEmBelem()) return 'Escolha uma data a partir de amanhã.'
     if (petEscolhido()) {
-      const dia = new Date(`${data.value}T12:00:00Z`).getUTCDay()
+      const dia = selecionada.diaDaSemana
       const { inicio, fim } = condicoes.dayPet
-      if (!Number.isFinite(dia) || dia < inicio || dia > fim) return `O Day Pet acontece de ${periodo(inicio, fim)}. Escolha outra data ou marque “Ainda não defini a data”.`
+      if (dia < inicio || dia > fim) return `O Day Pet acontece de ${periodo(inicio, fim)}. Escolha outra data ou marque “Ainda não defini a data”.`
     }
     return ''
   }
@@ -72,7 +56,6 @@ export function iniciarOrcamento() {
     if (campo.disabled) return ''
     const valor = campo.value.trim()
     if (campo === nome && !valor) return 'Informe seu nome.'
-    if (campo === telefone && !telefoneValido(valor)) return 'Informe um WhatsApp com DDD ou código do país, como +55.'
     if (campo === categoria && !valor) return 'Escolha o tipo de encontro.'
     if (campo === outro && !valor) return 'Conte qual encontro você está planejando.'
     if (campo === data) return erroDaData()
@@ -97,14 +80,16 @@ export function iniciarOrcamento() {
   }
 
   function atualizarCampos() {
-    data.min = hoje()
+    calendario.min = amanhaEmBelem()
     const pet = petEscolhido()
     titulo.textContent = pet ? 'Agendar o Day Pet' : 'Solicitar orçamento'
     alternarGrupo(grupos.outro, categoria.value === 'outro')
     alternarGrupo(grupos.evento, !pet)
     alternarGrupo(grupos.dayPet, pet)
     data.disabled = semData.checked
-    if (semData.checked || data.value) erro(data, erroDaData())
+    calendario.disabled = semData.checked
+    data.required = !semData.checked
+    if (semData.checked || data.value.length === 10) erro(data, erroDaData())
     atualizarAviso()
   }
 
@@ -123,9 +108,11 @@ export function iniciarOrcamento() {
 
   categoria.addEventListener('change', atualizarCampos)
   semData.addEventListener('change', atualizarCampos)
-  data.addEventListener('input', atualizarCampos)
+  prepararCampoData(data, calendario, () => erro(data, data.value.length === 10 ? erroDaData() : ''))
+  data.addEventListener('blur', () => { if (data.value) erro(data, erroDaData()) })
   pessoas.addEventListener('input', atualizarAviso)
   for (const campo of campos) {
+    if (campo === data) continue
     campo.addEventListener('input', () => {
       if (campo.hasAttribute('aria-invalid')) erro(campo, mensagemDeErro(campo))
     })
@@ -134,7 +121,7 @@ export function iniciarOrcamento() {
   formulario.addEventListener('submit', evento => {
     evento.preventDefault()
     if (dialogo.dataset.morph === 'saida') return
-    data.min = hoje()
+    calendario.min = amanhaEmBelem()
     let primeiroErro: Campo | undefined
     for (const campo of campos) {
       if (erro(campo, mensagemDeErro(campo))) primeiroErro ??= campo
@@ -144,17 +131,19 @@ export function iniciarOrcamento() {
       return
     }
 
-    const dataFormatada = semData.checked ? 'Ainda não defini' : data.value.split('-').reverse().join('/')
+    const linhaData = `Data: ${semData.checked ? 'Ainda não defini' : data.value}`
     const saudacao = `${saudacaoWhatsApp} Aqui é ${nome.value.trim()}.`
-    const meuWhatsApp = `Meu WhatsApp: ${telefone.value.trim()}`
     const encontro = categoria.value === 'outro' ? outro.value.trim() : categorias.find(item => item.id === categoria.value)!.nome
-    const mensagem = petEscolhido() ? [
-      saudacao, 'Queria agendar o Day Pet.', `Data: ${dataFormatada}`, `Cães: ${Number(caes.value)}`,
-      `Tutores: ${Number(tutores.value)}`, meuWhatsApp, 'Vocês podem confirmar o horário e a disponibilidade?',
+    const blocos = petEscolhido() ? [
+      [saudacao, 'Queria agendar o Day Pet.'],
+      [linhaData, `Cães: ${Number(caes.value)}`, `Tutores: ${Number(tutores.value)}`],
+      ['Vocês podem confirmar o horário e a disponibilidade?'],
     ] : [
-      saudacao, `Queria consultar uma data para ${encontro}.`, `Data: ${dataFormatada}`, `Pessoas: ${Number(pessoas.value)}`,
-      meuWhatsApp, 'Vocês têm disponibilidade? Como faço pra reservar?',
+      [saudacao, `Queria consultar uma data para ${encontro}.`],
+      [linhaData, `Pessoas: ${Number(pessoas.value)}`],
+      ['Vocês têm disponibilidade? Como faço pra reservar?'],
     ]
-    window.open(whatsapp(mensagem.join('\n')), '_blank', 'noopener,noreferrer')
+    const mensagem = blocos.map(linhas => linhas.join('\n')).join('\n\n')
+    window.open(whatsapp(mensagem), '_blank', 'noopener,noreferrer')
   })
 }

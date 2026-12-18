@@ -6,7 +6,6 @@ declare global {
 }
 
 const nome = 'João & Bárbara'
-const telefone = '+55 (91) 91234-5678'
 
 test.beforeEach(async ({ page }) => {
   await page.context().route('https://**/*', route => route.abort())
@@ -21,9 +20,8 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
 })
 
-async function preencherContato(page: Page, numero = telefone) {
+async function preencherNome(page: Page) {
   await page.getByLabel('Seu nome').fill(nome)
-  await page.getByLabel('Seu WhatsApp com DDD').fill(numero)
 }
 
 async function continuar(page: Page) {
@@ -41,6 +39,8 @@ async function ultimaMensagem(page: Page) {
   expect([...url.searchParams.keys()]).toEqual(['text'])
   const mensagem = url.searchParams.get('text')!
   expect(url.search).toBe(`?text=${encodeURIComponent(mensagem)}`)
+  expect(mensagem.split('\n\n')).toHaveLength(3)
+  expect(mensagem).not.toContain('Meu WhatsApp')
   expect(page.url()).not.toContain('?')
   return mensagem
 }
@@ -48,15 +48,15 @@ async function ultimaMensagem(page: Page) {
 for (const categoria of ['Aniversários', 'Festas infantis', 'Família e amigos', 'Confraternizações', 'Encontros religiosos']) {
   test(`consulta por ${categoria}`, async ({ page }) => {
     await page.getByRole('button', { name: categoria, exact: true }).click()
-    await preencherContato(page)
+    await preencherNome(page)
     await expect(page.locator('#categoria option:checked')).toHaveText(categoria)
-    await expect(page.getByLabel('Data', { exact: true })).toHaveAttribute('min', '2026-12-15')
-    await page.getByLabel('Data', { exact: true }).fill('2026-12-15')
+    await expect(page.getByLabel('Abrir calendário', { exact: true })).toHaveAttribute('min', '2026-12-16')
+    await page.getByLabel('Data', { exact: true }).fill('16/12/2026')
     await page.getByLabel('Número aproximado de pessoas').fill('18')
     await continuar(page)
     expect(await ultimaMensagem(page)).toBe([
       `Oi Gabriel! Aqui é ${nome}.`, `Queria consultar uma data para ${categoria}.`,
-      'Data: 15/12/2026', 'Pessoas: 18', `Meu WhatsApp: ${telefone}`,
+      '', 'Data: 16/12/2026', 'Pessoas: 18', '',
       'Vocês têm disponibilidade? Como faço pra reservar?',
     ].join('\n'))
   })
@@ -67,32 +67,35 @@ test('Day Pet valida os dias e permite enviar uma consulta com data indefinida',
   await expect(page.getByRole('heading', { name: 'Agendar o Day Pet' })).toBeVisible()
   await expect(page.getByText(/Clube de Goldens de Belém/).filter({ visible: true })).toBeVisible()
   await expect(page.locator('#pessoas')).toBeDisabled()
-  await preencherContato(page)
+  await page.getByLabel('Seu nome').fill('Leandro')
   await page.getByLabel('Quantidade de cães').fill('2')
-  await page.getByLabel('Quantidade de tutores').fill('3')
-  await page.getByLabel('Data', { exact: true }).fill('2026-12-17')
+  await page.getByLabel('Quantidade de tutores').fill('2')
+  await page.getByLabel('Data', { exact: true }).fill('17/12/2026')
   await continuar(page)
   await expect(page.getByText(/O Day Pet acontece de segunda a quarta/)).toBeVisible()
   expect(await capturadas(page)).toEqual([])
-  await page.getByLabel('Data', { exact: true }).fill('2026-12-16')
+  await page.getByLabel('Data', { exact: true }).fill('07/12/2027')
   await continuar(page)
   const mensagem = [
-    `Oi Gabriel! Aqui é ${nome}.`, 'Queria agendar o Day Pet.',
-    'Data: 16/12/2026', 'Cães: 2', 'Tutores: 3', `Meu WhatsApp: ${telefone}`,
+    'Oi Gabriel! Aqui é Leandro.', 'Queria agendar o Day Pet.',
+    '', 'Data: 07/12/2027', 'Cães: 2', 'Tutores: 2', '',
     'Vocês podem confirmar o horário e a disponibilidade?',
   ].join('\n')
   expect(await ultimaMensagem(page)).toBe(mensagem)
   await page.getByLabel('Ainda não defini a data').check()
+  await expect(page.getByLabel('Data', { exact: true })).toBeDisabled()
+  await expect(page.getByLabel('Data', { exact: true })).not.toHaveAttribute('required', '')
+  await expect(page.getByLabel('Abrir calendário', { exact: true })).toBeDisabled()
   await continuar(page)
-  expect(await ultimaMensagem(page)).toBe(mensagem.replace('16/12/2026', 'Ainda não defini'))
+  expect(await ultimaMensagem(page)).toBe(mensagem.replace('07/12/2027', 'Ainda não defini'))
 })
 
-test('Outro, formato internacional, grupo acima de 100 e edição do formulário', async ({ page }) => {
+test('Outro, grupo acima de 100 e edição do formulário', async ({ page }) => {
   const final = page.getByRole('button', { name: 'Quero passar o dia no Paraíso' })
   await final.click()
   const categoria = page.getByLabel('Tipo de encontro')
   await categoria.selectOption('outro')
-  await preencherContato(page, '+351 912 345 678')
+  await preencherNome(page)
   await page.getByLabel('Ainda não defini a data').check()
   await page.getByLabel('Número aproximado de pessoas').fill('125')
   await expect(page.getByText(/grupos acima de 100 pessoas/)).toBeVisible()
@@ -103,7 +106,7 @@ test('Outro, formato internacional, grupo acima de 100 e edição do formulário
   await continuar(page)
   expect(await ultimaMensagem(page)).toBe([
     `Oi Gabriel! Aqui é ${nome}.`, 'Queria consultar uma data para Círculo de música & dança.',
-    'Data: Ainda não defini', 'Pessoas: 125', 'Meu WhatsApp: +351 912 345 678',
+    '', 'Data: Ainda não defini', 'Pessoas: 125', '',
     'Vocês têm disponibilidade? Como faço pra reservar?',
   ].join('\n'))
   await page.getByRole('button', { name: 'Fechar' }).click()
@@ -125,26 +128,132 @@ test('validação junto aos campos, data passada, teclado e contenção de foco'
   await expect(continuarBotao).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(fechar).toBeFocused()
-  await page.getByLabel('Seu WhatsApp com DDD').fill('91 99')
-  await page.getByLabel('Data', { exact: true }).fill('2026-12-14')
+  await expect(dialogo.locator('input[type="tel"]')).toHaveCount(0)
+  await page.getByLabel('Data', { exact: true }).fill('14/12/2026')
   await page.getByLabel('Número aproximado de pessoas').fill('1,5')
   await continuar(page)
   await expect(page.getByLabel('Seu nome')).toBeFocused()
-  await expect(dialogo.locator('[aria-invalid="true"]')).toHaveCount(5)
-  await expect(page.getByText('Escolha uma data a partir de hoje.')).toBeVisible()
+  await expect(dialogo.locator('[aria-invalid="true"]')).toHaveCount(4)
+  await expect(page.getByText('Escolha uma data a partir de amanhã.')).toBeVisible()
   expect(await capturadas(page)).toEqual([])
   const categoria = page.getByLabel('Tipo de encontro')
   await categoria.press('ArrowDown')
   await expect(categoria).toHaveValue('aniversarios')
   await page.getByLabel('Número aproximado de pessoas').fill('-1')
   await expect(page.getByText(/número inteiro de pessoas/)).toBeVisible()
-  await preencherContato(page, '(91) 91234-5678')
-  await page.getByLabel('Número aproximado de pessoas').fill('3')
+  await page.getByLabel('Seu nome').fill('Leandro')
+  await page.getByLabel('Número aproximado de pessoas').fill('50')
   await page.getByLabel('Ainda não defini a data').check()
   await continuar(page)
-  expect(await ultimaMensagem(page)).toContain('Meu WhatsApp: (91) 91234-5678')
+  expect(await ultimaMensagem(page)).toBe('Oi Gabriel! Aqui é Leandro.\nQueria consultar uma data para Aniversários.\n\nData: Ainda não defini\nPessoas: 50\n\nVocês têm disponibilidade? Como faço pra reservar?')
   await page.keyboard.press('Escape')
   await expect(dialogo).toBeHidden()
+})
+
+test('máscara aceita zeros à esquerda e preserva o cursor ao digitar e editar', async ({ page }) => {
+  await page.getByRole('button', { name: 'Solicitar orçamento', exact: true }).click()
+  const data = page.getByRole('textbox', { name: 'Data', exact: true })
+  for (const [dia, restante, formatada] of [
+    ['07', '122027', '07/12/2027'],
+    ['01', '052028', '01/05/2028'],
+    ['09', '092029', '09/09/2029'],
+  ]) {
+    await data.selectText()
+    await data.pressSequentially(dia)
+    await expect(data).toHaveValue(dia)
+    await data.pressSequentially(restante)
+    await expect(data).toHaveValue(formatada)
+    await data.press('9')
+    await expect(data).toHaveValue(formatada)
+  }
+  await data.fill('07/12/2027')
+  await data.evaluate(el => (el as HTMLInputElement).setSelectionRange(4, 5))
+  await data.press('1')
+  await expect(data).toHaveValue('07/11/2027')
+  expect(await data.evaluate(el => (el as HTMLInputElement).selectionStart)).toBe(5)
+  await data.evaluate(el => (el as HTMLInputElement).setSelectionRange(3, 3))
+  await data.press('Backspace')
+  await expect(data).toHaveValue('01/12/027')
+  expect(await data.evaluate(el => (el as HTMLInputElement).selectionStart)).toBe(1)
+  await data.press('7')
+  await expect(data).toHaveValue('07/11/2027')
+  await data.evaluate(el => (el as HTMLInputElement).setSelectionRange(2, 2))
+  await data.press('Delete')
+  await expect(data).toHaveValue('07/12/027')
+  await data.press('1')
+  await expect(data).toHaveValue('07/11/2027')
+})
+
+test('cola datas e valida formato, calendário e anos bissextos', async ({ page }) => {
+  await page.getByRole('button', { name: 'Festas infantis', exact: true }).click()
+  await preencherNome(page)
+  await page.getByLabel('Número aproximado de pessoas').fill('20')
+  const data = page.getByRole('textbox', { name: 'Data', exact: true })
+  const mensagem = page.locator('#erro-data')
+  const colar = (valor: string) => data.evaluate((el, texto) => {
+    const clipboardData = new DataTransfer()
+    clipboardData.setData('text/plain', texto)
+    el.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }))
+  }, valor)
+  await colar(' 01/05/2028 ')
+  await expect(data).toHaveValue('01/05/2028')
+  await colar('2029-09-09')
+  await expect(data).toHaveValue('09/09/2029')
+
+  const mensagemInvalida = 'Informe uma data válida no formato DD/MM/AAAA.'
+  for (const invalida of ['31/04/2028', '29/02/2027', '09/13/2029', '00/05/2028', '29/02/2100']) {
+    await data.fill(invalida)
+    await expect(mensagem).toHaveText(mensagemInvalida)
+  }
+  await continuar(page)
+  expect(await capturadas(page)).toEqual([])
+  await data.fill('29/02/202')
+  await expect(mensagem).toBeHidden()
+  await data.press('Tab')
+  await expect(mensagem).toHaveText(mensagemInvalida)
+  await data.press('End')
+  await data.press('8')
+  await expect(data).toHaveValue('29/02/2028')
+  await expect(mensagem).toBeHidden()
+  await continuar(page)
+  expect(await ultimaMensagem(page)).toContain('\n\nData: 29/02/2028\nPessoas: 20\n\n')
+})
+
+test('calendário e campo de texto compartilham a data e o limite de Belém', async ({ page }) => {
+  const gatilho = page.getByRole('button', { name: 'Aniversários', exact: true })
+  await gatilho.click()
+  await preencherNome(page)
+  await page.getByLabel('Número aproximado de pessoas').fill('18')
+  const data = page.getByRole('textbox', { name: 'Data', exact: true })
+  const calendario = page.getByLabel('Abrir calendário', { exact: true })
+  const mensagem = page.locator('#erro-data')
+  await expect(calendario).toHaveAttribute('min', '2026-12-16')
+  for (const passada of ['14/12/2026', '15/12/2026']) {
+    await data.fill(passada)
+    await continuar(page)
+    await expect(mensagem).toHaveText('Escolha uma data a partir de amanhã.')
+  }
+  expect(await capturadas(page)).toEqual([])
+  await calendario.fill('2026-12-16')
+  await expect(data).toHaveValue('16/12/2026')
+  await continuar(page)
+  expect(await ultimaMensagem(page)).toContain('\n\nData: 16/12/2026\n')
+
+  await page.clock.setFixedTime(new Date('2026-12-16T03:00:01Z'))
+  await continuar(page)
+  await expect(calendario).toHaveAttribute('min', '2026-12-17')
+  await expect(mensagem).toHaveText('Escolha uma data a partir de amanhã.')
+  expect(await capturadas(page)).toHaveLength(1)
+
+  await page.getByRole('button', { name: 'Fechar' }).click()
+  await expect(gatilho).toBeFocused()
+  await page.clock.setFixedTime(new Date('2027-01-01T02:59:00Z'))
+  await gatilho.click()
+  await expect(calendario).toHaveAttribute('min', '2027-01-01')
+  await data.fill('04/01/2027')
+  await expect(calendario).toHaveValue('2027-01-04')
+  await continuar(page)
+  expect(await ultimaMensagem(page)).toContain('\n\nData: 04/01/2027\n')
 })
 
 test('fechar permanece acessível com o painel rolado em uma tela baixa', async ({ page }) => {

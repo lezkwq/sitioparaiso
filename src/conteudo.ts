@@ -12,6 +12,11 @@ export const site = {
   nome: 'Sítio Paraíso',
   titulo: 'Sítio Paraíso | Espaço para eventos em Marituba, PA',
   descricao: 'Reúna a turma no Sítio Paraíso, em Marituba. Conheça as duas piscinas, o campo, o parquinho e a área com churrasqueira. Consulte sua data pelo WhatsApp.',
+  privacidade: {
+    caminho: '/politica-de-privacidade',
+    titulo: 'Política de Privacidade | Sítio Paraíso',
+    descricao: 'Saiba como o Sítio Paraíso utiliza e protege suas informações pessoais durante a navegação e as solicitações de orçamento.',
+  },
   compartilhamento: '/og-sitio-paraiso.png',
   marca: '/images/identidade/logo.png',
   favicons: [16, 32, 180, 512].map(tamanho => ({ tamanho, arquivo: `/images/identidade/favicon-${tamanho}.png` })),

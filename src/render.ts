@@ -47,13 +47,34 @@ function respostasFaq() {
   }).join('')
 }
 
-export function renderizar(html: string, origem: string, indexavel: boolean) {
+function linksDoMenu(prefixo = '') {
+  return menu.map(([id, nome]) => `<li><a href="${prefixo}#${id}">${escapar(nome)}</a></li>`).join('')
+}
+
+function rodape(prefixo: string) {
   const ano = new Intl.DateTimeFormat('pt-BR', { year: 'numeric', timeZone: condicoes.fuso }).format()
+  return `<footer class="footer">
+      <div class="footer-inner container">
+        <a class="footer-brand" href="${prefixo}#inicio" aria-label="Sítio Paraíso, início"><img src="${escapar(site.marca)}" width="278" height="333" alt="" loading="lazy" decoding="async"></a>
+        <nav aria-label="Menu do rodapé"><ul>${linksDoMenu(prefixo)}</ul></nav>
+        <address>
+          <a href="${escapar(contatos.mapa)}" ${externo}>${escapar(contatos.endereco)}</a>
+          <a href="tel:+${contatos.numero}">${escapar(contatos.telefoneVisivel)}</a>
+          <a class="footer-email" href="mailto:${escapar(contatos.email)}">${escapar(contatos.email)}</a>
+          <span class="footer-social"><a href="${escapar(contatos.instagram)}" ${externo}>Instagram</a><a href="${escapar(contatos.facebook)}" ${externo}>Facebook</a></span>
+        </address>
+        <small>© <span data-year>${ano}</span> Sítio Paraíso <a class="footer-privacy" href="${site.privacidade.caminho}">Política de Privacidade</a></small>
+      </div>
+    </footer>`
+}
+
+export function renderizar(html: string, origem: string, indexavel: boolean, privacidade: boolean) {
+  const pagina = privacidade ? site.privacidade : site
   const valores: Record<string, string> = {
-    TITULO: escapar(site.titulo),
-    DESCRICAO: escapar(site.descricao),
+    TITULO: escapar(pagina.titulo),
+    DESCRICAO: escapar(pagina.descricao),
     NOME: escapar(site.nome),
-    URL: escapar(`${origem}/`),
+    URL: escapar(origem + (privacidade ? site.privacidade.caminho : '/')),
     OG: escapar(`${origem}${site.compartilhamento}`),
     ROBOTS: indexavel ? 'index, follow' : 'noindex, nofollow',
     FAVICONS: site.favicons.map(({ tamanho, arquivo }) =>
@@ -61,7 +82,9 @@ export function renderizar(html: string, origem: string, indexavel: boolean) {
     ).join('\n    '),
     MARCA: escapar(site.marca),
     SIMBOLO: escapar(site.favicons.find(favicon => favicon.tamanho === 180)!.arquivo),
-    MENU: menu.map(([id, nome]) => `<li><a href="#${id}">${escapar(nome)}</a></li>`).join(''),
+    MENU: linksDoMenu(),
+    RODAPE: rodape(privacidade ? '/' : ''),
+    PRIVACIDADE: site.privacidade.caminho,
     HERO_DESKTOP: escapar(hero.desktop.arquivo),
     HERO_CELULAR: escapar(hero.celular.arquivo),
     HERO_DESKTOP_DIMENSOES: `width="${hero.desktop.largura}" height="${hero.desktop.altura}"`,
@@ -86,12 +109,8 @@ export function renderizar(html: string, origem: string, indexavel: boolean) {
     FAQ: respostasFaq(),
     WHATSAPP: escapar(whatsapp()),
     WHATSAPP_DIRETO: escapar(whatsapp(mensagemDireta)),
-    TELEFONE_LINK: `tel:+${contatos.numero}`,
     TELEFONE: escapar(contatos.telefoneVisivel),
     EMAIL: escapar(contatos.email),
-    INSTAGRAM: escapar(contatos.instagram),
-    FACEBOOK: escapar(contatos.facebook),
-    ANO: ano,
     CATEGORIAS: categorias.map(({ id, nome }) => `<option value="${id}">${escapar(nome)}</option>`).join(''),
     TEXTO_CLUBE: escapar(textoClube),
   }

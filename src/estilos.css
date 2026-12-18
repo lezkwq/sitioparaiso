@@ -275,6 +275,21 @@ h1, h2, h3 {
 .footer-email { max-inline-size: 100%; overflow-wrap: anywhere; }
 .footer-social { display: flex; flex-wrap: wrap; gap: 0 17px; }
 .footer small { grid-column: 1 / -1; font-size: 13px; }
+.footer-privacy { display: inline-block; margin-inline-start: 12px; color: var(--forest); }
+
+.privacy-header, .privacy-main { width: min(calc(100% - 2 * clamp(20px, 4vw, 24px)), 800px); margin-inline: auto; }
+.privacy-header { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding-block: 24px; }
+.privacy-header img { width: 64px; height: auto; }
+.privacy-header a, .privacy-main a { color: var(--forest); }
+.privacy-main { margin-block-start: 20px; font-size: 16px; line-height: 29px; overflow-wrap: anywhere; }
+.privacy-main h1 { font-size: 42px; }
+.privacy-main h2 { font-size: 22px; }
+.privacy-main section { margin-block-start: 36px; }
+.privacy-main header, .privacy-main h2 { margin-block-end: 14px; }
+.privacy-main p + p, .privacy-main h1 + p { margin-block-start: 10px; }
+.privacy-main ul { margin-block: 10px; padding-inline-start: 24px; }
+.privacy-main address, .privacy-main .privacy-links { margin-block-start: 12px; }
+.privacy-main address p + p, .privacy-main .privacy-links p + p { margin-block-start: 0; }
 .floating-contact {
   position: fixed;
   z-index: 5;
@@ -354,8 +369,27 @@ h1, h2, h3 {
 .club-note { margin-block-start: 11px; }
 .date-field { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 13px; }
 .date-input { display: grid; align-content: start; gap: 4px; }
+.date-control { position: relative; min-inline-size: 0; }
+.date-control #data { padding-inline-end: 36px; }
+.date-control input.date-calendar {
+  position: absolute;
+  inset: 1px 1px auto auto;
+  inline-size: 34px;
+  block-size: 42px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  opacity: 0;
+  cursor: pointer;
+}
+.date-calendar::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; cursor: pointer; }
+.date-control::after { content: ''; position: absolute; inset: 15px 12px auto auto; width: 13px; height: 13px; border: 1.5px solid #363d37; border-top-width: 4px; border-radius: 2px; pointer-events: none; }
+.date-control:has(.date-calendar:disabled)::after { opacity: .5; }
+.date-control:has(.date-calendar:focus-visible)::after { outline: 2px solid var(--forest); outline-offset: 3px; }
 .date-unknown { display: flex; align-items: center; flex-wrap: wrap; min-block-size: 44px; gap: 7px; margin-block-start: 26px; cursor: pointer; }
 .date-unknown input { inline-size: 18px; block-size: 18px; margin: 0; accent-color: var(--leaf); }
+.quote-privacy { font: 400 12px / 19px Lato, sans-serif; text-align: left; }
+.quote-privacy a { color: var(--forest); }
 .quote-submit { justify-self: start; margin-block-start: 4px; letter-spacing: 2px; }
 .lightbox { width: min(1100px, calc(100% - 2 * var(--dialog-gap))); text-align: center; }
 .lightbox-heading { justify-content: end; padding: 3px 12px; border-block-end: 0; }
@@ -427,6 +461,9 @@ h1, h2, h3 {
   .footer address, .footer small { grid-column: 1; justify-items: center; }
   .footer-inner nav ul { column-gap: 16px; }
   .footer-inner nav a { display: inline-flex; align-items: center; min-block-size: 31px; }
+  .privacy-main h1 { font-size: 30px; }
+  .privacy-main h2 { font-size: 20px; }
+  .privacy-main section { margin-block-start: 32px; }
   .location-map { block-size: 320px; margin-block-start: 27px; }
   .faq-list { margin-block-start: 22px; }
   .faq-item h3 button { font-size: 16px; }
@@ -444,8 +481,6 @@ h1, h2, h3 {
   .editorial-copy h2 { font-size: 30px; }
   .dialog-heading { padding-inline: 14px; }
   .dialog-content { padding-inline: 14px; }
-  .quote-dialog .form-pair:first-child { grid-template-columns: minmax(0, 1fr); }
-  .quote-dialog [data-day-pet] .form-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .date-unknown { flex-wrap: nowrap; }
 }
 

@@ -119,19 +119,7 @@
       </section>
     </main>
 
-    <footer class="footer">
-      <div class="footer-inner container">
-        <a class="footer-brand" href="#inicio" aria-label="Sítio Paraíso, início"><img src="{{MARCA}}" width="278" height="333" alt="" loading="lazy" decoding="async"></a>
-        <nav aria-label="Menu do rodapé"><ul>{{MENU}}</ul></nav>
-        <address>
-          <a href="{{MAPA}}" target="_blank" rel="noopener noreferrer">{{ENDERECO}}</a>
-          <a href="{{TELEFONE_LINK}}">{{TELEFONE}}</a>
-          <a class="footer-email" href="mailto:{{EMAIL}}">{{EMAIL}}</a>
-          <span class="footer-social"><a href="{{INSTAGRAM}}" target="_blank" rel="noopener noreferrer">Instagram</a><a href="{{FACEBOOK}}" target="_blank" rel="noopener noreferrer">Facebook</a></span>
-        </address>
-        <small>© <span data-year>{{ANO}}</span> Sítio Paraíso</small>
-      </div>
-    </footer>
+    {{RODAPE}}
     <a class="floating-contact" href="{{WHATSAPP_DIRETO}}" target="_blank" rel="noopener noreferrer" hidden>WhatsApp</a>
 
     <dialog id="orcamento" class="dialog quote-dialog" aria-labelledby="titulo-orcamento">
@@ -142,17 +130,10 @@
       <div class="dialog-content">
         <p>Preencha os dados pra abrir a conversa com a gente. Você pode conferir a mensagem antes de enviar.</p>
         <form id="formulario-orcamento" novalidate>
-          <div class="form-pair">
-            <div class="field">
-              <label for="nome">Seu nome</label>
-              <input id="nome" name="nome" autocomplete="name" aria-describedby="erro-nome" required autofocus>
-              <p class="field-error" id="erro-nome" hidden></p>
-            </div>
-            <div class="field">
-              <label for="telefone">Seu WhatsApp com DDD</label>
-              <input id="telefone" name="telefone" type="tel" autocomplete="tel" aria-describedby="erro-telefone" required>
-              <p class="field-error" id="erro-telefone" hidden></p>
-            </div>
+          <div class="field">
+            <label for="nome">Seu nome</label>
+            <input id="nome" name="nome" autocomplete="name" aria-describedby="erro-nome" required autofocus>
+            <p class="field-error" id="erro-nome" hidden></p>
           </div>
           <div class="field">
             <label for="categoria">Tipo de encontro</label>
@@ -171,7 +152,10 @@
           <div class="field date-field">
             <div class="date-input">
               <label for="data">Data</label>
-              <input id="data" name="data" type="date" aria-describedby="erro-data" required>
+              <div class="date-control">
+                <input id="data" name="data" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/aaaa" aria-describedby="erro-data" required>
+                <input id="calendario-data" class="date-calendar" type="date" max="9999-12-31" aria-label="Abrir calendário">
+              </div>
               <p class="field-error" id="erro-data" hidden></p>
             </div>
             <label class="date-unknown"><input type="checkbox" id="sem-data" name="sem-data"> Ainda não defini a data</label>
@@ -197,6 +181,7 @@
             </div>
             <p class="field-note club-note">{{TEXTO_CLUBE}}</p>
           </div>
+          <p class="quote-privacy">Ao continuar, seus dados serão encaminhados ao WhatsApp para preparar sua mensagem de orçamento. Consulte nossa <a href="{{PRIVACIDADE}}" target="_blank" rel="noopener noreferrer">Política de Privacidade</a>.</p>
           <button class="button quote-submit" type="submit">Continuar no WhatsApp</button>
         </form>
       </div>
