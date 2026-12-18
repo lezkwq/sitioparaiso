@@ -163,6 +163,30 @@ h1, h2, h3 {
   .event-link:hover::before { clip-path: inset(0); }
 }
 
+@media (width > 660px) and (hover: hover) and (pointer: fine) {
+  .event-link::before {
+    background: linear-gradient(
+      45deg,
+      transparent calc(18.9% - 1.3px),
+      #fff calc(18.9% - .7px) calc(18.9% + .7px),
+      transparent calc(18.9% + 1.3px) calc(79.5% - 1.3px),
+      #fff calc(79.5% - .7px) calc(79.5% + .7px),
+      transparent calc(79.5% + 1.3px)
+    );
+    clip-path: polygon(
+      0 0, 0 0, 0 100%, 0 100%, 0 0,
+      63.5% 0, 63.5% 0, 63.5% 100%, 63.5% 100%, 63.5% 0
+    );
+  }
+
+  .event-link:is(:hover, :focus-visible)::before {
+    clip-path: polygon(
+      0 0, 34% 0, 34% 100%, 0 100%, 0 0,
+      63.5% 0, 100% 0, 100% 100%, 63.5% 100%, 63.5% 0
+    );
+  }
+}
+
 .gallery-window { position: relative; }
 .gallery-rail {
   display: grid;
