@@ -13,6 +13,8 @@ export default defineConfig(({ command, mode }) => {
     }
     origem = url.origin
   }
+  const dominioPublico = env.VERCEL_PROJECT_PRODUCTION_URL
+  const origemDaPolitica = !env.SITE_URL && dominioPublico ? new URL(`https://${dominioPublico}`).origin : origem
   const indexavel = command === 'build' && Boolean(origem) && env.SITE_INDEXABLE === 'true' && (!env.VERCEL_ENV || env.VERCEL_ENV === 'production')
 
   return {
@@ -20,7 +22,10 @@ export default defineConfig(({ command, mode }) => {
       name: 'conteudo-sitio-paraiso',
       transformIndexHtml: {
         order: 'pre',
-        handler: (html, contexto) => renderizar(html, origem, indexavel, contexto.filename.endsWith('politica-de-privacidade.html')),
+        handler(html, contexto) {
+          const privacidade = contexto.filename.endsWith('politica-de-privacidade.html')
+          return renderizar(html, privacidade ? origemDaPolitica : origem, indexavel, privacidade)
+        },
       },
     }],
     build: {
