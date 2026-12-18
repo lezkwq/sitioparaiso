@@ -149,21 +149,28 @@ h1, h2, h3 {
   transition: clip-path 700ms var(--ease);
 }
 
-.event-link:focus-visible::before { clip-path: inset(0); }
+.event-link:is(:focus-visible, .is-touch-active)::before { clip-path: var(--event-diagonals-visible, inset(0)); }
 
 .event-caption { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 12px; inline-size: 100%; color: #fff; text-align: center; text-wrap: balance; text-shadow: 0 1px 5px #000, 0 0 11px rgb(0 0 0 / 76%); position: relative; z-index: 1; }
 .event-title { max-inline-size: 100%; padding-inline: min(12px, 1vw); font: 400 clamp(21px, 1.8vw, 25px) / 1.15 var(--title); letter-spacing: 1px; overflow-wrap: anywhere; }
 .event-description { max-inline-size: 85%; font: 400 13px / 22px var(--editorial); letter-spacing: .15px; }
 .event-link:focus-visible { z-index: 1; outline: 2px solid #fff; outline-offset: -7px; }
-.event-link:focus-visible::after { --event-overlay: 18%; }
-.event-link:focus-visible img { transform: scale(1.055); }
+.event-link:is(:focus-visible, .is-touch-active)::after { --event-overlay: 18%; }
+.event-link:is(:focus-visible, .is-touch-active) img { transform: scale(1.055); }
 @media (hover: hover) and (pointer: fine) {
   .event-link:hover::after { --event-overlay: 18%; }
   .event-link:hover img { transform: scale(1.055); }
-  .event-link:hover::before { clip-path: inset(0); }
+  .event-link:hover::before { clip-path: var(--event-diagonals-visible, inset(0)); }
 }
 
-@media (width > 660px) and (hover: hover) and (pointer: fine) {
+@media (width > 660px) and (hover: hover) and (pointer: fine), (max-width: 660px) and (any-pointer: coarse) {
+  .event-link {
+    --event-diagonals-visible: polygon(
+      0 0, 34% 0, 34% 100%, 0 100%, 0 0,
+      63.5% 0, 100% 0, 100% 100%, 63.5% 100%, 63.5% 0
+    );
+  }
+
   .event-link::before {
     background: linear-gradient(
       45deg,
@@ -176,13 +183,6 @@ h1, h2, h3 {
     clip-path: polygon(
       0 0, 0 0, 0 100%, 0 100%, 0 0,
       63.5% 0, 63.5% 0, 63.5% 100%, 63.5% 100%, 63.5% 0
-    );
-  }
-
-  .event-link:is(:hover, :focus-visible)::before {
-    clip-path: polygon(
-      0 0, 34% 0, 34% 100%, 0 100%, 0 0,
-      63.5% 0, 100% 0, 100% 100%, 63.5% 100%, 63.5% 0
     );
   }
 }
@@ -275,7 +275,9 @@ h1, h2, h3 {
 .footer-email { max-inline-size: 100%; overflow-wrap: anywhere; }
 .footer-social { display: flex; flex-wrap: wrap; gap: 0 17px; }
 .footer small { grid-column: 1 / -1; font-size: 13px; }
+.footer small > span { display: contents; }
 .footer-privacy { display: inline-block; margin-inline-start: 12px; color: var(--forest); }
+.footer-mobile { display: none; }
 
 .privacy-header, .privacy-main { width: min(calc(100% - 2 * clamp(20px, 4vw, 24px)), 800px); margin-inline: auto; }
 .privacy-header { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding-block: 24px; }
@@ -455,12 +457,21 @@ h1, h2, h3 {
   .event-description { line-height: 21px; }
   .section-intro h2 { font-size: clamp(25px, 6.6vw, 30px); }
   .editorial-text { letter-spacing: .42px; }
-  .footer-inner { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 16px; padding-block: 26px 20px; }
-  .footer-brand, .footer-inner nav ul { justify-self: center; justify-content: center; grid-row: auto; }
-  .footer-brand img { inline-size: 71px; }
+  .footer-inner { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 0; padding-block: 38px 46px; }
+  .footer-inner nav { margin-block: 36px; }
+  .footer-brand { justify-self: center; grid-row: auto; }
+  .footer-brand img { inline-size: 104px; }
   .footer address, .footer small { grid-column: 1; justify-items: center; }
-  .footer-inner nav ul { column-gap: 16px; }
+  .footer-inner nav ul { max-inline-size: 300px; justify-content: center; column-gap: 16px; }
   .footer-inner nav a { display: inline-flex; align-items: center; min-block-size: 31px; }
+  .footer-desktop { display: none; }
+  .footer-mobile { display: revert; }
+  .footer address, .footer-social { display: grid; justify-items: center; gap: 18px; }
+  .footer address > * + * { margin-block-start: 0; }
+  .footer address > .footer-whatsapp { display: grid; gap: 8px; margin-block-start: 14px; }
+  .footer small { display: flex; flex-direction: column-reverse; align-items: center; gap: 18px; margin-block-start: 18px; }
+  .footer small > span { display: block; }
+  .footer-privacy { margin-inline-start: 0; }
   .privacy-main h1 { font-size: 30px; }
   .privacy-main h2 { font-size: 20px; }
   .privacy-main section { margin-block-start: 32px; }

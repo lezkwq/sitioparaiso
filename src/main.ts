@@ -121,9 +121,43 @@ function iniciarContato() {
   atualizar()
 }
 
+function iniciarToqueNosEventos() {
+  const celular = matchMedia('(max-width: 660px)')
+  let dedo: Touch | undefined
+  let fotoAtiva: Element | null = null
+
+  function atualizarFoto() {
+    const foto = dedo ? document.elementFromPoint(dedo.clientX, dedo.clientY)?.closest('.event-link') ?? null : null
+    if (foto === fotoAtiva) return
+    fotoAtiva?.classList.remove('is-touch-active')
+    foto?.classList.add('is-touch-active')
+    fotoAtiva = foto
+  }
+
+  function acompanhar(evento: TouchEvent) {
+    dedo = celular.matches && evento.touches.length === 1 ? evento.touches[0] : undefined
+    atualizarFoto()
+  }
+
+  function encerrar() {
+    dedo = undefined
+    atualizarFoto()
+  }
+
+  const passivo = { passive: true }
+  document.addEventListener('touchstart', acompanhar, passivo)
+  document.addEventListener('touchmove', acompanhar, passivo)
+  document.addEventListener('touchend', encerrar, passivo)
+  document.addEventListener('touchcancel', encerrar, passivo)
+  window.addEventListener('scroll', () => { if (dedo) atualizarFoto() }, passivo)
+  window.addEventListener('blur', encerrar)
+  celular.addEventListener('change', encerrar)
+}
+
 const movimentoReduzido = matchMedia('(prefers-reduced-motion: reduce)')
 iniciarMenu()
 iniciarOrcamento()
+iniciarToqueNosEventos()
 iniciarGaleria(movimentoReduzido)
 iniciarAmpliacao()
 iniciarAvaliacoes()

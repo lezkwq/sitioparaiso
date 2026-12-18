@@ -53,17 +53,24 @@ function linksDoMenu(prefixo = '') {
 
 function rodape(prefixo: string) {
   const ano = new Intl.DateTimeFormat('pt-BR', { year: 'numeric', timeZone: condicoes.fuso }).format()
+  const endereco = escapar(contatos.endereco)
+  const mapa = escapar(contatos.mapa)
+  const numeroDoWhatsApp = `+${contatos.numero.replace(/^(\d{2})(\d{2})(\d{5})(\d{4})$/, '$1 $2 $3-$4')}`
+  const perfilDoInstagram = new URL(contatos.instagram).pathname.split('/')[1]
   return `<footer class="footer">
       <div class="footer-inner container">
         <a class="footer-brand" href="${prefixo}#inicio" aria-label="Sítio Paraíso, início"><img src="${escapar(site.marca)}" width="278" height="333" alt="" loading="lazy" decoding="async"></a>
         <nav aria-label="Menu do rodapé"><ul>${linksDoMenu(prefixo)}</ul></nav>
         <address>
-          <a href="${escapar(contatos.mapa)}" ${externo}>${escapar(contatos.endereco)}</a>
-          <a href="tel:+${contatos.numero}">${escapar(contatos.telefoneVisivel)}</a>
+          <a class="footer-desktop" href="${mapa}" ${externo}>${endereco}</a>
+          <span class="footer-mobile">${endereco.replace(/ (?=\d{5}-\d{3}$)/, '<br> ')}</span>
+          <a class="footer-mobile" href="${mapa}" ${externo}>Ver no mapa</a>
+          <a class="footer-desktop" href="tel:+${contatos.numero}">${escapar(contatos.telefoneVisivel)}</a>
           <a class="footer-email" href="mailto:${escapar(contatos.email)}">${escapar(contatos.email)}</a>
-          <span class="footer-social"><a href="${escapar(contatos.instagram)}" ${externo}>Instagram</a><a href="${escapar(contatos.facebook)}" ${externo}>Facebook</a></span>
+          <a class="footer-mobile footer-whatsapp" href="${escapar(whatsapp(mensagemDireta))}" ${externo}><span>WhatsApp</span><span>${numeroDoWhatsApp}</span></a>
+          <span class="footer-social"><a href="${escapar(contatos.instagram)}" ${externo}>Instagram<span class="footer-mobile"> @${escapar(perfilDoInstagram)}</span></a><a href="${escapar(contatos.facebook)}" ${externo}>Facebook</a></span>
         </address>
-        <small>© <span data-year>${ano}</span> Sítio Paraíso <a class="footer-privacy" href="${site.privacidade.caminho}">Política de Privacidade</a></small>
+        <small><span>© <span data-year>${ano}</span> Sítio Paraíso</span> <a class="footer-privacy" href="${site.privacidade.caminho}">Política de Privacidade</a></small>
       </div>
     </footer>`
 }

@@ -68,6 +68,113 @@ test('menu compacto, âncoras e primeiro toque no mosaico', async ({ browser, ba
   await context.close()
 })
 
+test('rodapé mobile mantém duas linhas de navegação e empilha os contatos', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await abrirPagina(page)
+  const rodape = page.locator('footer')
+  await expect(rodape.locator('.footer-brand img')).toHaveCSS('width', '104px')
+  const alturas = await rodape.getByRole('navigation').locator('li').evaluateAll(itens =>
+    itens.map(item => item.getBoundingClientRect().y),
+  )
+  expect(alturas.slice(0, 4)).toEqual(Array(4).fill(alturas[0]))
+  expect(alturas[4]).toBeGreaterThan(alturas[3])
+  expect(alturas[5]).toBe(alturas[4])
+  const contatosNoRodape = [
+    rodape.getByText('Rua Nova, 15, Santa Clara Mtub, Marituba, PA, 67200-000', { exact: true }).filter({ visible: true }),
+    rodape.getByRole('link', { name: 'Ver no mapa' }),
+    rodape.getByRole('link', { name: contatos.email }),
+    rodape.getByRole('link', { name: 'WhatsApp +55 91 98402-9921' }),
+    rodape.getByRole('link', { name: 'Instagram @o.sitioparaiso' }),
+    rodape.getByRole('link', { name: 'Facebook' }),
+    rodape.getByRole('link', { name: 'Política de Privacidade' }),
+    rodape.getByText(/^© \d{4} Sítio Paraíso$/),
+  ]
+  const caixas = await Promise.all(contatosNoRodape.map(item => item.boundingBox()))
+  let base = 0
+  for (const caixa of caixas) {
+    expect(caixa).not.toBeNull()
+    expect(caixa!.y).toBeGreaterThan(base)
+    base = caixa!.y + caixa!.height
+  }
+  await expect(contatosNoRodape[1]).toHaveAttribute('href', contatos.mapa)
+  await expect(contatosNoRodape[2]).toHaveAttribute('href', `mailto:${contatos.email}`)
+  const whats = new URL((await contatosNoRodape[3].getAttribute('href'))!)
+  expect(whats.origin + whats.pathname).toBe('https://wa.me/5591984029921')
+  expect(whats.searchParams.get('text')).toBe('Oi Gabriel! Queria tirar uma dúvida sobre o espaço.')
+  await expect(contatosNoRodape[4]).toHaveAttribute('href', contatos.instagram)
+  await expect(contatosNoRodape[5]).toHaveAttribute('href', contatos.facebook)
+  await expect(contatosNoRodape[6]).toHaveAttribute('href', '/politica-de-privacidade')
+  await page.setViewportSize({ width: 768, height: 1024 })
+  await expect(contatosNoRodape[1]).toBeHidden()
+  await expect(contatosNoRodape[3]).toBeHidden()
+  await expect(rodape.getByRole('link', { name: contatos.telefoneVisivel })).toHaveAttribute('href', 'tel:+5591984029921')
+})
+
+test('mosaico mobile acompanha o dedo e encerra o efeito sem interferir na rolagem ou no toque', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+  const page = await context.newPage()
+  await abrirPagina(page)
+  const [primeira, segunda] = await page.locator('.event-link').all()
+  await primeira.evaluate(el => window.scrollBy({ top: el.getBoundingClientRect().top - 140, behavior: 'instant' }))
+  const pontos = await page.locator('.event-link').evaluateAll(fotos => fotos.slice(0, 2).map(foto => {
+    const { x, y, width, height } = foto.getBoundingClientRect()
+    return { x: Math.round(x + width / 2), y: Math.round(y + height / 2) }
+  }))
+  const legenda = primeira.locator('.event-caption')
+  const posicao = await legenda.boundingBox()
+  const estilosDasLinhas = () => primeira.evaluate(el => {
+    const estilo = getComputedStyle(el, '::before')
+    return { recorte: estilo.clipPath, faixa: estilo.backgroundImage, tempo: estilo.transitionDuration }
+  })
+  const estadoInicial = await estilosDasLinhas()
+  expect(estadoInicial.faixa).toMatch(/^linear-gradient\(45deg,/)
+  expect(estadoInicial.faixa).toContain('18.9%')
+  expect(estadoInicial.faixa).toContain('79.5%')
+  expect(estadoInicial.tempo).toBe('0.7s')
+
+  const tocar = (type: string, ponto: typeof pontos[number]) => page.evaluate(({ type, ponto }) => {
+    const target = document.elementFromPoint(ponto.x, ponto.y)!
+    const touches = type === 'touchcancel' ? [] : [new Touch({ identifier: 1, target, clientX: ponto.x, clientY: ponto.y })]
+    target.dispatchEvent(new TouchEvent(type, { bubbles: true, touches }))
+  }, { type, ponto })
+  await tocar('touchstart', pontos[0])
+  await expect(primeira).toHaveClass(/is-touch-active/)
+  await expect(primeira.locator('img')).toHaveCSS('transform', /matrix\(1\.055,/)
+  await expect.poll(async () => (await estilosDasLinhas()).recorte).toMatch(/34%.*63\.5%.*100%/)
+  await expect.poll(() => primeira.evaluate(el => getComputedStyle(el, '::after').backgroundColor)).toBe('rgba(0, 0, 0, 0.18)')
+  expect(await legenda.boundingBox()).toEqual(posicao)
+  await tocar('touchmove', pontos[1])
+  await expect(segunda).toHaveClass(/is-touch-active/)
+  await expect(primeira).not.toHaveClass(/is-touch-active/)
+  await tocar('touchcancel', pontos[1])
+  await expect(page.locator('.is-touch-active')).toHaveCount(0)
+  await expect.poll(async () => (await estilosDasLinhas()).recorte).toBe(estadoInicial.recorte)
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await tocar('touchstart', pontos[1])
+  await expect(segunda).toHaveClass(/is-touch-active/)
+  await expect(segunda.locator('img')).toHaveCSS('transform', 'none')
+  await tocar('touchcancel', pontos[1])
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+
+  const sessao = await context.newCDPSession(page)
+  const { x, y } = pontos[0]
+  const rolagem = await page.evaluate(() => window.scrollY)
+  await sessao.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+  await expect(primeira).toHaveClass(/is-touch-active/)
+  for (let passo = 1; passo <= 4; passo++) {
+    await sessao.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - passo * 45 }] })
+  }
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(rolagem + 50)
+  await sessao.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect(page.locator('.is-touch-active')).toHaveCount(0)
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await segunda.tap()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await expect(page.getByLabel('Tipo de encontro')).toHaveValue('festas-infantis')
+  await context.close()
+})
+
 test('movimento de entrada, zoom isolado e preferência por movimento reduzido', async ({ page }) => {
   await abrirPagina(page)
   const apresentacao = page.locator('#o-sitio')
