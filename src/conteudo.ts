@@ -136,7 +136,6 @@ export const galeria: Foto[] = [
   { arquivo: `${gal}caminho-do-gramado.jpg`, largura: 828, altura: 1104, legenda: 'Caminho pelo gramado', alt: 'Pessoa caminhando pelo gramado entre fileiras de coqueiros' },
   { arquivo: `${gal}vista-do-gramado.jpg`, largura: 960, altura: 1280, legenda: 'Vista do gramado', alt: 'Área ampla de grama cercada de coqueiros e outras árvores', posicao: '50% 57%' },
   { arquivo: `${gal}sombra-dos-coqueiros.jpg`, largura: 1723, altura: 913, legenda: 'Sombra dos coqueiros no gramado', alt: 'Coqueiros no gramado ensolarado com uma bicicleta ao lado', posicao: '62% 50%', posicaoMovel: '62% 50%' },
-  { arquivo: `${gal}cachorro-no-gramado.jpg`, largura: 720, altura: 852, legenda: 'Cachorro no gramado', alt: 'Cachorro dourado deitado na grama olhando para a direita', posicao: '50% 86%', posicaoMovel: '50% 88%' },
   { arquivo: `${gal}fachada-da-casa.jpg`, largura: 1280, altura: 960, legenda: 'Fachada da casa', alt: 'Casa amarela com varanda, vasos e gramado à frente' },
   { arquivo: `${gal}entrada-da-varanda.jpg`, largura: 1100, altura: 1430, legenda: 'Entrada da varanda pelo jardim', alt: 'Caminho entre canteiros em direção à varanda amarela', posicao: '50% 53%', posicaoMovel: '50% 55%' },
   { arquivo: `${gal}mesas-da-area-coberta.jpg`, largura: 1093, altura: 1439, legenda: 'Mesas da área coberta', alt: 'Mesas e cadeiras de plástico sob o telhado de madeira', posicao: '50% 70%', posicaoMovel: '50% 70%' },
