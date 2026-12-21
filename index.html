@@ -65,7 +65,7 @@
       <section id="eventos" class="section" aria-labelledby="titulo-eventos">
         <div class="section-intro container" data-reveal>
           <h2 id="titulo-eventos" data-whisper>Quem vem com você?</h2>
-          <p class="editorial-text" data-whisper>Pode ser a família toda, o pessoal do trabalho ou a turma da igreja. Escolha o encontro que você está planejando pra conversar com a gente sobre a data.</p>
+          <p class="editorial-text" data-whisper>Pode ser a família toda, o pessoal do trabalho ou a turma da igreja. Você também pode alugar o espaço para organizar grandes festas, festivais e eventos automotivos. Escolha o evento que você está planejando pra conversar com a gente sobre a data.</p>
         </div>
         <div class="event-grid" aria-label="Tipos de encontro">{{MOSAICO}}</div>
       </section>
@@ -73,7 +73,7 @@
       <section id="estrutura" class="section" aria-labelledby="titulo-estrutura">
         <div class="section-intro container" data-reveal>
           <h2 id="titulo-estrutura" data-whisper>Por dentro do Paraíso</h2>
-          <p class="editorial-text" data-whisper>São duas piscinas, uma delas com toboágua infantil, além do parquinho, do campo de futebol e do espaço de areia. Na área coberta, tem churrasqueira, fogão, freezer, mesas e cadeiras de plástico.</p>
+          <p class="editorial-text" data-whisper>São duas piscinas, uma delas com toboágua infantil, além do parquinho e do campo de futebol. Na área coberta, tem churrasqueira, fogão, freezer, mesas e cadeiras de plástico.</p>
         </div>
         <div class="gallery-window">
           <div class="gallery-rail" id="faixa-de-fotos" tabindex="0" role="region" aria-label="Faixa de fotos do sítio">{{FOTOS}}</div>
@@ -90,7 +90,11 @@
         </div>
         <div class="review-stage" aria-live="polite" aria-atomic="true">{{RELATOS}}</div>
         <div class="review-controls" aria-label="Escolher um relato" hidden>{{CONTROLES_RELATOS}}</div>
-        <a class="button reviews-button" href="{{MAPA}}" target="_blank" rel="noopener noreferrer">Veja as avaliações no Google</a>
+        <div class="review-actions">
+          <a class="button reviews-button" href="{{ESCREVER_AVALIACAO}}" target="_blank" rel="noopener noreferrer">Avaliar no Google</a>
+          <a href="{{PESQUISA_SATISFACAO}}" target="_blank" rel="noopener noreferrer">Responder à pesquisa de satisfação</a>
+          <a href="{{MAPA}}" target="_blank" rel="noopener noreferrer">Veja as avaliações no Google</a>
+        </div>
       </section>
 
       <section id="localizacao" class="section location" aria-labelledby="titulo-localizacao">
@@ -135,12 +139,11 @@
             <input id="nome" name="nome" autocomplete="name" aria-describedby="erro-nome" required autofocus>
             <p class="field-error" id="erro-nome" hidden></p>
           </div>
-          <div class="field">
-            <label for="categoria">Tipo de encontro</label>
+          <div class="field" data-categoria>
+            <label for="categoria">Tipo de evento</label>
             <select id="categoria" name="categoria" aria-describedby="erro-categoria" required>
               <option value="">Selecione uma opção</option>
-              {{CATEGORIAS}}
-              <option value="outro">Outro</option>
+              {{TIPOS_DE_EVENTO}}
             </select>
             <p class="field-error" id="erro-categoria" hidden></p>
           </div>
@@ -159,6 +162,19 @@
               <p class="field-error" id="erro-data" hidden></p>
             </div>
             <label class="date-unknown"><input type="checkbox" id="sem-data" name="sem-data"> Ainda não defini a data</label>
+          </div>
+          <div class="field" data-periodo>
+            <label for="periodo-evento">Qual período você deseja utilizar o espaço?</label>
+            <select id="periodo-evento" name="periodo" aria-describedby="erro-periodo-evento" required>
+              <option value="">Selecione uma opção</option>
+              {{PERIODOS_DE_EVENTO}}
+            </select>
+            <p class="field-error" id="erro-periodo-evento" hidden></p>
+          </div>
+          <div class="field" data-detalhe-periodo hidden>
+            <label for="detalhe-periodo">Informe o período e o horário desejados</label>
+            <input id="detalhe-periodo" name="detalhe-periodo" aria-describedby="erro-detalhe-periodo" required disabled>
+            <p class="field-error" id="erro-detalhe-periodo" hidden></p>
           </div>
           <div class="field" data-evento>
             <label for="pessoas">Número aproximado de pessoas</label>

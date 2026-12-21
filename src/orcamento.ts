@@ -1,4 +1,4 @@
-import { categorias, condicoes, periodo, saudacaoWhatsApp, whatsapp } from './conteudo'
+import { condicoes, periodo, saudacaoWhatsApp, whatsapp } from './conteudo'
 import { amanhaEmBelem, lerData, prepararCampoData } from './data-orcamento'
 import { ativarLinkComoBotao, prepararDialogo } from './dialogo'
 
@@ -16,18 +16,23 @@ export function iniciarOrcamento() {
   const data = formulario.querySelector<HTMLInputElement>('#data')!
   const calendario = formulario.querySelector<HTMLInputElement>('#calendario-data')!
   const semData = formulario.querySelector<HTMLInputElement>('#sem-data')!
+  const periodoEvento = formulario.querySelector<HTMLSelectElement>('#periodo-evento')!
+  const detalhePeriodo = formulario.querySelector<HTMLInputElement>('#detalhe-periodo')!
   const pessoas = formulario.querySelector<HTMLInputElement>('#pessoas')!
   const caes = formulario.querySelector<HTMLInputElement>('#caes')!
   const tutores = formulario.querySelector<HTMLInputElement>('#tutores')!
   const aviso = formulario.querySelector<HTMLParagraphElement>('#aviso-grupo')!
   const grupos = {
+    categoria: formulario.querySelector<HTMLElement>('[data-categoria]')!,
     outro: formulario.querySelector<HTMLElement>('[data-outro]')!,
+    periodo: formulario.querySelector<HTMLElement>('[data-periodo]')!,
+    detalhePeriodo: formulario.querySelector<HTMLElement>('[data-detalhe-periodo]')!,
     evento: formulario.querySelector<HTMLElement>('[data-evento]')!,
     dayPet: formulario.querySelector<HTMLElement>('[data-day-pet]')!,
   }
   const abrir = prepararDialogo(dialogo, true)
-  const petEscolhido = () => categoria.value === 'day-pet'
-  const campos = [nome, categoria, outro, data, pessoas, caes, tutores]
+  let dayPet = false
+  const campos = [nome, categoria, outro, data, periodoEvento, detalhePeriodo, pessoas, caes, tutores]
   type Campo = typeof campos[number]
 
   function erro(campo: Campo, mensagem: string) {
@@ -44,7 +49,7 @@ export function iniciarOrcamento() {
     const selecionada = lerData(data.value)
     if (!selecionada) return 'Informe uma data válida no formato DD/MM/AAAA.'
     if (selecionada.iso < amanhaEmBelem()) return 'Escolha uma data a partir de amanhã.'
-    if (petEscolhido()) {
+    if (dayPet) {
       const dia = selecionada.diaDaSemana
       const { inicio, fim } = condicoes.dayPet
       if (dia < inicio || dia > fim) return `O Day Pet acontece de ${periodo(inicio, fim)}. Escolha outra data ou marque “Ainda não defini a data”.`
@@ -56,9 +61,11 @@ export function iniciarOrcamento() {
     if (campo.disabled) return ''
     const valor = campo.value.trim()
     if (campo === nome && !valor) return 'Informe seu nome.'
-    if (campo === categoria && !valor) return 'Escolha o tipo de encontro.'
+    if (campo === categoria && !valor) return 'Escolha o tipo de evento.'
     if (campo === outro && !valor) return 'Conte qual encontro você está planejando.'
     if (campo === data) return erroDaData()
+    if (campo === periodoEvento && !valor) return 'Escolha o período do evento.'
+    if (campo === detalhePeriodo && !valor) return 'Informe o período e o horário desejados.'
     if (campo === pessoas && !quantidadeValida(valor)) return 'Informe um número inteiro de pessoas, a partir de 1.'
     if (campo === caes && !quantidadeValida(valor)) return 'Informe um número inteiro de cães, a partir de 1.'
     if (campo === tutores && !quantidadeValida(valor)) return 'Informe um número inteiro de tutores, a partir de 1.'
@@ -67,25 +74,27 @@ export function iniciarOrcamento() {
 
   function alternarGrupo(grupo: HTMLElement, mostrar: boolean) {
     grupo.hidden = !mostrar
-    for (const input of grupo.querySelectorAll<HTMLInputElement>('input')) {
-      input.disabled = !mostrar
-      if (!mostrar) erro(input, '')
+    for (const campo of grupo.querySelectorAll<Campo>('input, select')) {
+      campo.disabled = !mostrar
+      if (!mostrar) erro(campo, '')
     }
   }
 
   function atualizarAviso() {
     const capacidade = condicoes.eventos.capacidade
-    aviso.hidden = petEscolhido() || !quantidadeValida(pessoas.value.trim()) || Number(pessoas.value) <= capacidade
-    aviso.textContent = aviso.hidden ? '' : `Para grupos acima de ${capacidade} pessoas, a gente combina o tamanho antes de reservar.`
+    aviso.hidden = dayPet || !quantidadeValida(pessoas.value.trim()) || Number(pessoas.value) <= capacidade
+    aviso.textContent = aviso.hidden ? '' : `Para grupos acima de ${capacidade} pessoas, consulte o valor adicional e a disponibilidade do espaço.`
   }
 
   function atualizarCampos() {
     calendario.min = amanhaEmBelem()
-    const pet = petEscolhido()
-    titulo.textContent = pet ? 'Agendar o Day Pet' : 'Solicitar orçamento'
-    alternarGrupo(grupos.outro, categoria.value === 'outro')
-    alternarGrupo(grupos.evento, !pet)
-    alternarGrupo(grupos.dayPet, pet)
+    titulo.textContent = dayPet ? 'Agendar o Day Pet' : 'Solicitar orçamento'
+    alternarGrupo(grupos.categoria, !dayPet)
+    alternarGrupo(grupos.outro, !dayPet && categoria.value === 'outro')
+    alternarGrupo(grupos.periodo, !dayPet)
+    alternarGrupo(grupos.detalhePeriodo, !dayPet && periodoEvento.value === 'outro')
+    alternarGrupo(grupos.evento, !dayPet)
+    alternarGrupo(grupos.dayPet, dayPet)
     data.disabled = semData.checked
     calendario.disabled = semData.checked
     data.required = !semData.checked
@@ -97,8 +106,10 @@ export function iniciarOrcamento() {
     gatilho.setAttribute('aria-haspopup', 'dialog')
     ativarLinkComoBotao(gatilho, () => {
       if (dialogo.open) return
-      if (gatilho.dataset.quote) {
-        categoria.value = gatilho.dataset.quote
+      const tipo = gatilho.dataset.quote
+      dayPet = tipo === 'day-pet'
+      if (tipo && !dayPet) {
+        categoria.value = tipo
         erro(categoria, '')
       }
       atualizarCampos()
@@ -107,6 +118,7 @@ export function iniciarOrcamento() {
   }
 
   categoria.addEventListener('change', atualizarCampos)
+  periodoEvento.addEventListener('change', atualizarCampos)
   semData.addEventListener('change', atualizarCampos)
   prepararCampoData(data, calendario, () => erro(data, data.value.length === 10 ? erroDaData() : ''))
   data.addEventListener('blur', () => { if (data.value) erro(data, erroDaData()) })
@@ -133,14 +145,16 @@ export function iniciarOrcamento() {
 
     const linhaData = `Data: ${semData.checked ? 'Ainda não defini' : data.value}`
     const saudacao = `${saudacaoWhatsApp} Aqui é ${nome.value.trim()}.`
-    const encontro = categoria.value === 'outro' ? outro.value.trim() : categorias.find(item => item.id === categoria.value)!.nome
-    const blocos = petEscolhido() ? [
+    const encontro = categoria.value === 'outro' ? outro.value.trim() : categoria.selectedOptions[0].text
+    const periodoEscolhido = periodoEvento.selectedOptions[0].text
+    const linhaPeriodo = `Período: ${periodoEscolhido}${detalhePeriodo.disabled ? '' : ` — ${detalhePeriodo.value.trim()}`}`
+    const blocos = dayPet ? [
       [saudacao, 'Queria agendar o Day Pet.'],
       [linhaData, `Cães: ${Number(caes.value)}`, `Tutores: ${Number(tutores.value)}`],
       ['Vocês podem confirmar o horário e a disponibilidade?'],
     ] : [
       [saudacao, `Queria consultar uma data para ${encontro}.`],
-      [linhaData, `Pessoas: ${Number(pessoas.value)}`],
+      [linhaData, linhaPeriodo, `Pessoas: ${Number(pessoas.value)}`],
       ['Vocês têm disponibilidade? Como faço pra reservar?'],
     ]
     const mensagem = blocos.map(linhas => linhas.join('\n')).join('\n\n')

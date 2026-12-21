@@ -240,7 +240,9 @@ h1, h2, h3 {
 .review-controls { display: flex; flex-wrap: wrap; gap: 0 15px; justify-content: center; margin-block-start: 13px; }
 .review-controls button, .dialog-close { min-block-size: 44px; padding: 6px 5px; border: 0; background: transparent; color: var(--forest); }
 .review-controls button[aria-pressed='true'], .review-controls button:hover, .dialog-close:hover { text-decoration: underline; text-underline-offset: 4px; }
-.reviews-button { min-block-size: 48px; margin-block-start: 22px; padding-inline: 25px; border-radius: 999px; letter-spacing: 1.5px; text-transform: none; }
+.review-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 20px; margin-block-start: 22px; }
+.review-actions a:not(.button) { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--forest); }
+.reviews-button { min-block-size: 48px; padding-inline: 25px; border-radius: 999px; letter-spacing: 1.5px; text-transform: none; }
 
 .location .editorial-text { color: var(--body); }
 .location address { margin-block-start: 9px; }
@@ -260,6 +262,7 @@ h1, h2, h3 {
 .faq-list .faq-item:has(button[aria-expanded='false']) .faq-answer { grid-template-rows: 0fr; visibility: hidden; transition-delay: 0s, 300ms; }
 .faq-answer-inner { overflow: hidden; min-block-size: 0; }
 .faq-answer-inner > div { padding: 0 25px 20px 4px; }
+.faq-answer-inner ul { margin-block: 8px; padding-inline-start: 23px; }
 .faq-answer p + p { margin-block-start: 10px; }
 .faq-answer a { color: var(--forest); }
 

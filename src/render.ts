@@ -1,6 +1,6 @@
 import {
-  avaliacoes, categorias, condicoes, contatos, duvidas, editoriais, fraseAgendamento,
-  galeria, hero, mensagemDayPet, mensagemDireta, menu, site, textoClube, whatsapp,
+  avaliacoes, categorias, condicoes, contatos, duvidas, editoriais, galeria, hero,
+  mensagemDayPet, mensagemDireta, menu, periodosDeEvento, site, textoClube, tiposDeEvento, whatsapp,
 } from './conteudo.ts'
 import type { Foto } from './conteudo.ts'
 
@@ -38,13 +38,20 @@ function mosaico() {
 
 function respostasFaq() {
   return duvidas.map(({ pergunta, respostas }, indice) => {
-    const resposta = respostas.map(texto => `<p>${escapar(texto).replace(fraseAgendamento, () => `<a href="${escapar(whatsapp(mensagemDayPet))}" ${externo}>${fraseAgendamento}</a>`)}</p>`).join('')
+    const resposta = respostas.map(bloco => typeof bloco === 'string'
+      ? `<p>${escapar(bloco)}</p>`
+      : `<ul>${bloco.map(item => `<li>${escapar(item)}</li>`).join('')}</ul>`,
+    ).join('')
     return `
       <div class="faq-item">
         <h3><button type="button" aria-expanded="true" aria-controls="resposta-${indice}" disabled>${escapar(pergunta)}<span class="faq-sign" aria-hidden="true"></span></button></h3>
         <div class="faq-answer" id="resposta-${indice}"><div class="faq-answer-inner"><div>${resposta}</div></div></div>
       </div>`
   }).join('')
+}
+
+function opcoes(itens: readonly { id: string; nome: string }[]) {
+  return itens.map(({ id, nome }) => `<option value="${escapar(id)}">${escapar(nome)}</option>`).join('')
 }
 
 function linksDoMenu(prefixo = '') {
@@ -103,6 +110,8 @@ export function renderizar(html: string, origem: string, indexavel: boolean, pri
     TOTAL_FOTOS: String(galeria.length).padStart(2, '0'),
     NOTA: escapar(avaliacoes.nota),
     TOTAL_AVALIACOES: escapar(avaliacoes.quantidade),
+    PESQUISA_SATISFACAO: escapar(avaliacoes.pesquisa),
+    ESCREVER_AVALIACAO: escapar(avaliacoes.escreverNoGoogle),
     RELATOS: avaliacoes.relatos.map(({ autor, texto }, indice) => `
       <figure class="review" ${indice ? 'hidden' : ''}>
         <blockquote><p>${escapar(texto)}</p></blockquote>
@@ -118,7 +127,8 @@ export function renderizar(html: string, origem: string, indexavel: boolean, pri
     WHATSAPP_DIRETO: escapar(whatsapp(mensagemDireta)),
     TELEFONE: escapar(contatos.telefoneVisivel),
     EMAIL: escapar(contatos.email),
-    CATEGORIAS: categorias.map(({ id, nome }) => `<option value="${id}">${escapar(nome)}</option>`).join(''),
+    TIPOS_DE_EVENTO: opcoes(tiposDeEvento),
+    PERIODOS_DE_EVENTO: opcoes(periodosDeEvento),
     TEXTO_CLUBE: escapar(textoClube),
   }
 

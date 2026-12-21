@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import { periodosDeEvento, tiposDeEvento } from '../src/conteudo'
 
 declare global {
   interface Window { conversasDeTeste: string[] }
@@ -24,6 +25,9 @@ async function preencherNome(page: Page) {
   await page.getByLabel('Seu nome').fill(nome)
 }
 
+const rotuloPeriodo = 'Qual período você deseja utilizar o espaço?'
+const dayUse = 'Day Use — 8h às 18h30'
+
 async function continuar(page: Page) {
   await page.getByRole('button', { name: 'Continuar no WhatsApp' }).click()
 }
@@ -45,18 +49,23 @@ async function ultimaMensagem(page: Page) {
   return mensagem
 }
 
-for (const categoria of ['Aniversários', 'Festas infantis', 'Família e amigos', 'Confraternizações', 'Encontros religiosos']) {
-  test(`consulta por ${categoria}`, async ({ page }) => {
-    await page.getByRole('button', { name: categoria, exact: true }).click()
+for (const [card, tipo] of [
+  ['Aniversários', 'Festas e comemorações'], ['Festas infantis', 'Festas infantis'],
+  ['Família e amigos', 'Eventos familiares'], ['Confraternizações', 'Confraternizações'],
+  ['Encontros religiosos', 'Encontros religiosos'], ['Grandes eventos e festivais', 'Grandes eventos e festivais'],
+]) {
+  test(`consulta pelo card ${card}`, async ({ page }) => {
+    await page.getByRole('button', { name: card, exact: true }).click()
     await preencherNome(page)
-    await expect(page.locator('#categoria option:checked')).toHaveText(categoria)
+    await expect(page.locator('#categoria option:checked')).toHaveText(tipo)
     await expect(page.getByLabel('Abrir calendário', { exact: true })).toHaveAttribute('min', '2026-12-16')
     await page.getByLabel('Data', { exact: true }).fill('16/12/2026')
+    await page.getByLabel(rotuloPeriodo).selectOption({ label: dayUse })
     await page.getByLabel('Número aproximado de pessoas').fill('18')
     await continuar(page)
     expect(await ultimaMensagem(page)).toBe([
-      `Oi Gabriel! Aqui é ${nome}.`, `Queria consultar uma data para ${categoria}.`,
-      '', 'Data: 16/12/2026', 'Pessoas: 18', '',
+      `Oi Gabriel! Aqui é ${nome}.`, `Queria consultar uma data para ${tipo}.`,
+      '', 'Data: 16/12/2026', `Período: ${dayUse}`, 'Pessoas: 18', '',
       'Vocês têm disponibilidade? Como faço pra reservar?',
     ].join('\n'))
   })
@@ -66,6 +75,8 @@ test('Day Pet valida os dias e permite enviar uma consulta com data indefinida',
   await page.getByRole('button', { name: 'Day Pet', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Agendar o Day Pet' })).toBeVisible()
   await expect(page.getByText(/Clube de Goldens de Belém/).filter({ visible: true })).toBeVisible()
+  await expect(page.locator('#categoria')).toBeDisabled()
+  await expect(page.locator('#periodo-evento')).toBeDisabled()
   await expect(page.locator('#pessoas')).toBeDisabled()
   await page.getByLabel('Seu nome').fill('Leandro')
   await page.getByLabel('Quantidade de cães').fill('2')
@@ -93,7 +104,10 @@ test('Day Pet valida os dias e permite enviar uma consulta com data indefinida',
 test('Outro, grupo acima de 100 e edição do formulário', async ({ page }) => {
   const final = page.getByRole('button', { name: 'Quero passar o dia no Paraíso' })
   await final.click()
-  const categoria = page.getByLabel('Tipo de encontro')
+  const categoria = page.getByLabel('Tipo de evento')
+  const periodo = page.getByLabel(rotuloPeriodo)
+  await expect(categoria.locator('option')).toHaveText(['Selecione uma opção', ...tiposDeEvento.map(item => item.nome)])
+  await expect(periodo.locator('option')).toHaveText(['Selecione uma opção', ...periodosDeEvento.map(item => item.nome)])
   await categoria.selectOption('outro')
   await preencherNome(page)
   await page.getByLabel('Ainda não defini a data').check()
@@ -101,12 +115,19 @@ test('Outro, grupo acima de 100 e edição do formulário', async ({ page }) => 
   await expect(page.getByText(/grupos acima de 100 pessoas/)).toBeVisible()
   await continuar(page)
   await expect(page.getByText('Conte qual encontro você está planejando.')).toBeVisible()
+  await expect(page.getByText('Escolha o período do evento.')).toBeVisible()
   expect(await capturadas(page)).toEqual([])
   await page.getByLabel('Qual encontro você está planejando?').fill('Círculo de música & dança')
+  await periodo.selectOption('outro')
+  const detalhe = page.getByLabel('Informe o período e o horário desejados')
+  await continuar(page)
+  await expect(detalhe).toBeFocused()
+  expect(await capturadas(page)).toEqual([])
+  await detalhe.fill('Sábado, das 9h às 22h')
   await continuar(page)
   expect(await ultimaMensagem(page)).toBe([
     `Oi Gabriel! Aqui é ${nome}.`, 'Queria consultar uma data para Círculo de música & dança.',
-    '', 'Data: Ainda não defini', 'Pessoas: 125', '',
+    '', 'Data: Ainda não defini', 'Período: Outro horário ou período — Sábado, das 9h às 22h', 'Pessoas: 125', '',
     'Vocês têm disponibilidade? Como faço pra reservar?',
   ].join('\n'))
   await page.getByRole('button', { name: 'Fechar' }).click()
@@ -116,6 +137,12 @@ test('Outro, grupo acima de 100 e edição do formulário', async ({ page }) => 
   await expect(page.getByLabel('Seu nome')).toHaveValue(nome)
   await expect(page.locator('#outro')).toBeDisabled()
   await expect(page.getByLabel('Número aproximado de pessoas')).toHaveValue('125')
+  await periodo.selectOption('duas-diarias')
+  await expect(detalhe).toBeDisabled()
+  await continuar(page)
+  const mensagem = await ultimaMensagem(page)
+  expect(mensagem).toContain('Período: 2 diárias (com pernoite)')
+  expect(mensagem).not.toContain('Sábado')
 })
 
 test('validação junto aos campos, data passada, teclado e contenção de foco', async ({ page }) => {
@@ -133,10 +160,10 @@ test('validação junto aos campos, data passada, teclado e contenção de foco'
   await page.getByLabel('Número aproximado de pessoas').fill('1,5')
   await continuar(page)
   await expect(page.getByLabel('Seu nome')).toBeFocused()
-  await expect(dialogo.locator('[aria-invalid="true"]')).toHaveCount(4)
+  await expect(dialogo.locator('[aria-invalid="true"]')).toHaveCount(5)
   await expect(page.getByText('Escolha uma data a partir de amanhã.')).toBeVisible()
   expect(await capturadas(page)).toEqual([])
-  const categoria = page.getByLabel('Tipo de encontro')
+  const categoria = page.getByLabel('Tipo de evento')
   await categoria.press('ArrowDown')
   await expect(categoria).toHaveValue('aniversarios')
   await page.getByLabel('Número aproximado de pessoas').fill('-1')
@@ -144,8 +171,9 @@ test('validação junto aos campos, data passada, teclado e contenção de foco'
   await page.getByLabel('Seu nome').fill('Leandro')
   await page.getByLabel('Número aproximado de pessoas').fill('50')
   await page.getByLabel('Ainda não defini a data').check()
+  await page.getByLabel(rotuloPeriodo).selectOption({ label: dayUse })
   await continuar(page)
-  expect(await ultimaMensagem(page)).toBe('Oi Gabriel! Aqui é Leandro.\nQueria consultar uma data para Aniversários.\n\nData: Ainda não defini\nPessoas: 50\n\nVocês têm disponibilidade? Como faço pra reservar?')
+  expect(await ultimaMensagem(page)).toBe(`Oi Gabriel! Aqui é Leandro.\nQueria consultar uma data para Festas e comemorações.\n\nData: Ainda não defini\nPeríodo: ${dayUse}\nPessoas: 50\n\nVocês têm disponibilidade? Como faço pra reservar?`)
   await page.keyboard.press('Escape')
   await expect(dialogo).toBeHidden()
 })
@@ -187,6 +215,7 @@ test('máscara aceita zeros à esquerda e preserva o cursor ao digitar e editar'
 test('cola datas e valida formato, calendário e anos bissextos', async ({ page }) => {
   await page.getByRole('button', { name: 'Festas infantis', exact: true }).click()
   await preencherNome(page)
+  await page.getByLabel(rotuloPeriodo).selectOption({ label: dayUse })
   await page.getByLabel('Número aproximado de pessoas').fill('20')
   const data = page.getByRole('textbox', { name: 'Data', exact: true })
   const mensagem = page.locator('#erro-data')
@@ -216,13 +245,14 @@ test('cola datas e valida formato, calendário e anos bissextos', async ({ page 
   await expect(data).toHaveValue('29/02/2028')
   await expect(mensagem).toBeHidden()
   await continuar(page)
-  expect(await ultimaMensagem(page)).toContain('\n\nData: 29/02/2028\nPessoas: 20\n\n')
+  expect(await ultimaMensagem(page)).toContain(`\n\nData: 29/02/2028\nPeríodo: ${dayUse}\nPessoas: 20\n\n`)
 })
 
 test('calendário e campo de texto compartilham a data e o limite de Belém', async ({ page }) => {
   const gatilho = page.getByRole('button', { name: 'Aniversários', exact: true })
   await gatilho.click()
   await preencherNome(page)
+  await page.getByLabel(rotuloPeriodo).selectOption({ label: dayUse })
   await page.getByLabel('Número aproximado de pessoas').fill('18')
   const data = page.getByRole('textbox', { name: 'Data', exact: true })
   const calendario = page.getByLabel('Abrir calendário', { exact: true })
@@ -258,8 +288,7 @@ test('calendário e campo de texto compartilham a data e o limite de Belém', as
 
 test('fechar permanece acessível com o painel rolado em uma tela baixa', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 465 })
-  await page.getByRole('button', { name: 'Solicitar orçamento', exact: true }).click()
-  await page.getByLabel('Tipo de encontro').selectOption('day-pet')
+  await page.getByRole('button', { name: 'Day Pet', exact: true }).click()
   const dialogo = page.getByRole('dialog')
   const altura = await dialogo.evaluate(el => ({ disponivel: el.clientHeight, conteudo: el.scrollHeight }))
   expect(altura.conteudo).toBeGreaterThan(altura.disponivel)

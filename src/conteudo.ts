@@ -25,7 +25,7 @@ export const site = {
 export const contatos = {
   numero: '5591984029921',
   telefoneVisivel: '(91) 98402-9921',
-  email: 'gabrielcoelho.schiochet@gmail.com',
+  email: 'sitioparaisomarituba@gmail.com',
   instagram: 'https://www.instagram.com/o.sitioparaiso/',
   facebook: 'https://www.facebook.com/people/S%C3%ADtio-Para%C3%ADso/100085682538444/?ref=PROFILE_EDIT_xav_ig_profile_page_web#',
   endereco: 'Rua Nova, 15, Santa Clara Mtub, Marituba, PA, 67200-000',
@@ -94,30 +94,64 @@ export const categorias = [
     descricao: 'Um dia inteiro ao ar livre com seu melhor amigo.',
     largura: 1440, altura: 1704, alt: 'Mulher agachada com um cachorro dourado no gramado', posicao: '43% 84%', posicaoMovel: '44% 84%',
   },
+  {
+    id: 'grandes-eventos', nome: 'Grandes eventos e festivais',
+    descricao: 'Um espaço amplo para receber grandes festas, festivais, eventos automotivos e celebrações de grande porte, com estrutura para reunir muitas pessoas.',
+    largura: 1120, altura: 1600, alt: 'Público em frente a um palco iluminado à noite', posicao: '50% 58%',
+  },
+] as const
+
+export const tiposDeEvento = [
+  { id: 'aniversarios', nome: 'Festas e comemorações' },
+  { id: 'festas-infantis', nome: 'Festas infantis' },
+  { id: 'familia-e-amigos', nome: 'Eventos familiares' },
+  { id: 'confraternizacoes', nome: 'Confraternizações' },
+  { id: 'encontros-religiosos', nome: 'Encontros religiosos' },
+  { id: 'eventos-corporativos', nome: 'Eventos corporativos' },
+  { id: 'grandes-eventos', nome: 'Grandes eventos e festivais' },
+  { id: 'outro', nome: 'Outros eventos' },
+] as const
+
+export const periodosDeEvento = [
+  { id: 'day-use-manha', nome: 'Day Use — 8h às 18h30' },
+  { id: 'day-use-tarde', nome: 'Day Use — 10h às 20h30' },
+  { id: 'uma-diaria', nome: '1 diária (com pernoite)' },
+  { id: 'duas-diarias', nome: '2 diárias (com pernoite)' },
+  { id: 'tres-diarias', nome: '3 diárias (com pernoite)' },
+  { id: 'mais-diarias', nome: 'Mais de 3 diárias' },
+  { id: 'outro', nome: 'Outro horário ou período' },
 ] as const
 
 const gal = '/images/galeria/'
 
 export const galeria: Foto[] = [
   { arquivo: `${gal}piscina-com-toboagua.jpg`, largura: 1139, altura: 1381, legenda: 'Piscina com boia amarela e toboágua', alt: 'Boia amarela na piscina, com toboágua azul ao fundo', posicao: '50% 58%', posicaoMovel: '50% 60%' },
-  { arquivo: `${gal}entrada-da-varanda.jpg`, largura: 1100, altura: 1430, legenda: 'Entrada da varanda pelo jardim', alt: 'Caminho entre canteiros em direção à varanda amarela', posicao: '50% 53%', posicaoMovel: '50% 55%' },
-  { arquivo: `${gal}mesas-da-area-coberta.jpg`, largura: 1093, altura: 1439, legenda: 'Mesas da área coberta', alt: 'Mesas e cadeiras de plástico sob o telhado de madeira', posicao: '50% 70%', posicaoMovel: '50% 70%' },
-  { arquivo: `${gal}campo-de-futebol.jpg`, largura: 1182, altura: 1330, legenda: 'Campo de futebol', alt: 'Bola no gramado, com traves e um jogador ao fundo', posicao: '50% 65%', posicaoMovel: '50% 62%' },
-  { arquivo: `${gal}espaco-de-areia.jpg`, largura: 1095, altura: 1436, legenda: 'Rede no espaço de areia', alt: 'Rede armada sobre a areia, junto à cerca e às árvores', posicao: '50% 63%', posicaoMovel: '50% 64%' },
-  { arquivo: `${gal}criancas-no-parquinho.jpg`, largura: 1097, altura: 1434, legenda: 'Crianças no parquinho', alt: 'Crianças perto do escorregador azul, ao lado do canteiro', posicao: '50% 47%', posicaoMovel: '50% 50%' },
   { arquivo: `${gal}piscina-e-cerca-viva.jpg`, largura: 1091, altura: 1442, legenda: 'Piscina vista por trás da cerca viva', alt: 'Piscina azul entre a cerca viva e as árvores', posicao: '50% 70%', posicaoMovel: '50% 68%' },
-  { arquivo: `${gal}area-coberta-e-bancada.jpg`, largura: 1460, altura: 1078, legenda: 'Área coberta e bancada', alt: 'Bancada da varanda com revestimento xadrez sob o telhado', posicao: '62% 50%', posicaoMovel: '64% 50%' },
+  { arquivo: `${gal}piscina-infantil.jpg`, largura: 960, altura: 1280, legenda: 'Piscina infantil', alt: 'Piscina azul vista de lado entre as plantas e o piso do pátio' },
+  { arquivo: `${gal}parquinho-e-balancos.jpg`, largura: 1280, altura: 960, legenda: 'Parquinho e balanços', alt: 'Escorregador, balanços azuis e canteiros ao redor do parquinho' },
+  { arquivo: `${gal}criancas-no-parquinho.jpg`, largura: 1097, altura: 1434, legenda: 'Crianças no parquinho', alt: 'Crianças perto do escorregador azul, ao lado do canteiro', posicao: '50% 47%', posicaoMovel: '50% 50%' },
+  { arquivo: `${gal}parquinho-entre-flores.jpg`, largura: 960, altura: 1280, legenda: 'Parquinho entre as flores', alt: 'Balanços azuis atrás de um canteiro florido, com coqueiros ao fundo', posicao: '50% 57%' },
+  { arquivo: `${gal}balancos-no-jardim.jpg`, largura: 1103, altura: 1426, legenda: 'Balanços no jardim', alt: 'Balanços azuis no parquinho perto da área coberta' },
+  { arquivo: `${gal}campo-de-futebol.jpg`, largura: 1182, altura: 1330, legenda: 'Campo de futebol', alt: 'Bola no gramado, com traves e um jogador ao fundo', posicao: '50% 65%', posicaoMovel: '50% 62%' },
+  { arquivo: `${gal}caminho-do-gramado.jpg`, largura: 828, altura: 1104, legenda: 'Caminho pelo gramado', alt: 'Pessoa caminhando pelo gramado entre fileiras de coqueiros' },
+  { arquivo: `${gal}vista-do-gramado.jpg`, largura: 960, altura: 1280, legenda: 'Vista do gramado', alt: 'Área ampla de grama cercada de coqueiros e outras árvores', posicao: '50% 57%' },
   { arquivo: `${gal}sombra-dos-coqueiros.jpg`, largura: 1723, altura: 913, legenda: 'Sombra dos coqueiros no gramado', alt: 'Coqueiros no gramado ensolarado com uma bicicleta ao lado', posicao: '62% 50%', posicaoMovel: '62% 50%' },
-  { arquivo: `${gal}parquinho-ao-lado-da-casa.jpg`, largura: 1667, altura: 944, legenda: 'Parquinho ao lado da casa', alt: 'Balanços e escorregador em frente à varanda amarela', posicao: '57% 50%', posicaoMovel: '57% 50%' },
   { arquivo: `${gal}cachorro-no-gramado.jpg`, largura: 720, altura: 852, legenda: 'Cachorro no gramado', alt: 'Cachorro dourado deitado na grama olhando para a direita', posicao: '50% 86%', posicaoMovel: '50% 88%' },
-  { arquivo: `${gal}balancos-no-jardim.jpg`, largura: 1103, altura: 1426, legenda: 'Balanços no jardim', alt: 'Balanços azuis sobre a areia perto da área coberta' },
-  { arquivo: `${gal}alameda-de-coqueiros.jpg`, largura: 1096, altura: 1435, legenda: 'Alameda de coqueiros', alt: 'Foto inclinada da fileira de coqueiros no gramado' },
-  { arquivo: `${gal}gramado-entre-coqueiros.jpg`, largura: 1440, altura: 1800, legenda: 'Gramado entre coqueiros', alt: 'Gramado visto de lado com coqueiros e sombra junto à cerca' },
+  { arquivo: `${gal}fachada-da-casa.jpg`, largura: 1280, altura: 960, legenda: 'Fachada da casa', alt: 'Casa amarela com varanda, vasos e gramado à frente' },
+  { arquivo: `${gal}entrada-da-varanda.jpg`, largura: 1100, altura: 1430, legenda: 'Entrada da varanda pelo jardim', alt: 'Caminho entre canteiros em direção à varanda amarela', posicao: '50% 53%', posicaoMovel: '50% 55%' },
+  { arquivo: `${gal}caminho-da-varanda.jpg`, largura: 960, altura: 1280, legenda: 'Caminho até a varanda', alt: 'Caminho de pedra em frente à varanda amarela com canteiro de flores', posicao: '50% 60%' },
+  { arquivo: `${gal}mesas-da-area-coberta.jpg`, largura: 1093, altura: 1439, legenda: 'Mesas da área coberta', alt: 'Mesas e cadeiras de plástico sob o telhado de madeira', posicao: '50% 70%', posicaoMovel: '50% 70%' },
+  { arquivo: `${gal}mesas-e-cadeiras.jpg`, largura: 960, altura: 1280, legenda: 'Mesas e cadeiras na varanda', alt: 'Fileiras de mesas e cadeiras sob o telhado da varanda', posicao: '50% 68%' },
+  { arquivo: `${gal}mesa-na-area-coberta.jpg`, largura: 960, altura: 1280, legenda: 'Mesa na área coberta', alt: 'Mesa com cadeiras perto da bancada e do freezer na área coberta', posicao: '50% 66%' },
+  { arquivo: `${gal}mesa-posta-na-varanda.jpg`, largura: 960, altura: 1280, legenda: 'Mesa posta na varanda', alt: 'Mesa de madeira com pratos brancos em frente à bancada da varanda', posicao: '50% 67%' },
+  { arquivo: `${gal}mesa-com-bancos.jpg`, largura: 1280, altura: 960, legenda: 'Mesa de madeira com bancos', alt: 'Mesa comprida com bancos e pratos brancos perto da parede amarela' },
 ]
 
 export const avaliacoes = {
   nota: '5,0 de 5',
   quantidade: '20 avaliações no Google',
+  pesquisa: 'https://forms.gle/qCFLccs3gk8H1Yzo9',
+  escreverNoGoogle: 'https://g.page/r/CZx0jRlYeF59EBM/review',
   relatos: [
     { autor: 'Paulino Coelho', texto: 'lugar excepcional! muito legal para passar o dia com a família e amigos!' },
     { autor: 'Gabriel Figueiredo Costa', texto: 'Ambiente muito bom, espaçoso, arejado, recomendo bastante para passar o dia com os amigos e familiares!!' },
@@ -128,43 +162,54 @@ export const avaliacoes = {
 
 const dias = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado']
 export const periodo = (inicio: number, fim: number) => `${dias[inicio]} a ${dias[fim]}`
-const real = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })
-const preco = (valor: number) => real.format(valor).replaceAll('\u00a0', ' ')
 
 export const condicoes = {
   fuso: 'America/Belem',
-  eventos: {
-    capacidade: 100,
-    diarias: [{ inicio: 1, fim: 4, valor: 799 }, { inicio: 5, fim: 0, valor: 1099 }],
-    horarios: ['das 8h às 18h30', 'das 10h às 20h30'],
-    descontoReligioso: 20,
-  },
-  dayPet: { inicio: 1, fim: 3, valor: 100, clube: 'Clube de Goldens de Belém', desconto: 20 },
+  eventos: { capacidade: 100 },
+  dayPet: { inicio: 1, fim: 3, clube: 'Clube de Goldens de Belém', desconto: 20 },
 }
 
 const { eventos, dayPet } = condicoes
-const [primeiraDiaria, segundaDiaria] = eventos.diarias
-export const fraseAgendamento = 'agendamento prévio pelo WhatsApp'
 export const textoClube = `Faz parte do ${dayPet.clube}? Mostre um print que comprove sua participação no grupo e ganhe ${dayPet.desconto}% de desconto no Day Pet.`
 
-export const duvidas = [
+export const duvidas: { pergunta: string; respostas: (string | string[])[] }[] = [
   {
-    pergunta: 'Quantas pessoas posso levar?',
-    respostas: [`A referência é de até ${eventos.capacidade} pessoas por evento. Se a lista passar disso, fala com a gente antes de reservar pra combinarmos o que é possível. Temos mesas e cadeiras de plástico, banheiro e estacionamento gratuito dentro do sítio.`],
-  },
-  {
-    pergunta: 'Quanto custa a diária e quais são os horários?',
-    respostas: [`De ${periodo(primeiraDiaria.inicio, primeiraDiaria.fim)}, a diária para eventos é de ${preco(primeiraDiaria.valor)}. De ${periodo(segundaDiaria.inicio, segundaDiaria.fim)}, é de ${preco(segundaDiaria.valor)}. Você pode escolher ${eventos.horarios.join(' ou ')}, conforme a disponibilidade da data. Se precisar de mais tempo, combine com a gente antes.`],
-  },
-  {
-    pergunta: 'Tem desconto para encontros religiosos?',
-    respostas: [`Sim. O desconto é de ${eventos.descontoReligioso}% para eventos religiosos, com exceção de casamentos. Conte pra gente qual é o encontro e a data que vocês têm em mente.`],
-  },
-  {
-    pergunta: 'Como funciona o Day Pet?',
+    pergunta: 'Como faço para reservar uma data?',
     respostas: [
-      `De ${periodo(dayPet.inicio, dayPet.fim)}, você e seu cachorro podem passar o dia no sítio por ${preco(dayPet.valor)}, com ${fraseAgendamento}. Tem área verde, piscina, campo e parquinho. Seu cão precisa estar vacinado e sob seus cuidados. A limpeza também fica por conta do tutor.`,
-      textoClube,
+      'Para reservar sua data, é necessário realizar o pagamento de 50% do valor combinado antecipadamente. Os outros 50% são pagos no dia do evento.',
+      'Aceitamos Pix, dinheiro e cartões de crédito e débito, com pagamento realizado por meio de link.',
     ],
+  },
+  {
+    pergunta: 'O que está incluso na locação?',
+    respostas: [
+      'Ao reservar o Sítio Paraíso, você tem acesso a toda a estrutura disponível no espaço, que conta com:',
+      ['Campo de futebol;', 'Parquinho infantil;', 'Churrasqueira;', 'Duas piscinas, sendo uma com toboágua infantil;', 'Freezers;', 'Banheiros;', 'Ampla área verde.'],
+      'Também disponibilizamos mesas e cadeiras para utilização durante o evento.',
+    ],
+  },
+  {
+    pergunta: 'Posso levar fornecedores e contratar serviços por conta própria?',
+    respostas: ['Sim! Você fica à vontade para levar seu buffet, decoração, contratar bandas, DJs e outros profissionais ou serviços de sua preferência para realizar seu evento.'],
+  },
+  {
+    pergunta: 'Posso levar minhas próprias comidas e bebidas?',
+    respostas: ['Sim! Você pode levar as comidas e bebidas de sua preferência e aproveitar toda a estrutura do espaço para preparar e servir o que desejar. Não oferecemos serviço de restaurante ou venda de alimentos e bebidas no local.'],
+  },
+  {
+    pergunta: 'Posso visitar o espaço antes de reservar?',
+    respostas: ['Sim! Você pode agendar uma visita com antecedência para conhecer nossa estrutura e conferir tudo de perto.'],
+  },
+  {
+    pergunta: 'O espaço possui estacionamento?',
+    respostas: ['Sim! O sítio conta com uma ampla área verde que também é utilizada como estacionamento, oferecendo espaço para acomodar diversos veículos.'],
+  },
+  {
+    pergunta: 'É permitido som e música durante o evento?',
+    respostas: ['Sim! É permitido utilizar som, música ao vivo, bandas, DJs e outros equipamentos de sonorização durante o evento.'],
+  },
+  {
+    pergunta: 'Existe cobrança adicional para convidados extras?',
+    respostas: [`Sim! O valor da locação tem como base eventos de até ${eventos.capacidade} pessoas. Para eventos com público maior, é cobrado um adicional proporcional à quantidade de convidados. Temos capacidade para receber eventos de grande porte, mediante consulta.`],
   },
 ]
