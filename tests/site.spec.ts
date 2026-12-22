@@ -87,7 +87,7 @@ test('rodapé mobile mantém duas linhas de navegação e empilha os contatos', 
   expect(alturas[4]).toBeGreaterThan(alturas[3])
   expect(alturas[5]).toBe(alturas[4])
   const contatosNoRodape = [
-    rodape.getByText('Rua Nova, 15, Santa Clara Mtub, Marituba, PA, 67200-000', { exact: true }).filter({ visible: true }),
+    rodape.getByText('Rua Nova, 15 - Santa Clara, Marituba - PA, 67215-005', { exact: true }).filter({ visible: true }),
     rodape.getByRole('link', { name: 'Ver no mapa' }),
     rodape.getByRole('link', { name: contatos.email }),
     rodape.getByRole('link', { name: 'WhatsApp +55 91 98402-9921' }),

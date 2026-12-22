@@ -28,7 +28,7 @@ export const contatos = {
   email: 'sitioparaisomarituba@gmail.com',
   instagram: 'https://www.instagram.com/o.sitioparaiso/',
   facebook: 'https://www.facebook.com/people/S%C3%ADtio-Para%C3%ADso/100085682538444/?ref=PROFILE_EDIT_xav_ig_profile_page_web#',
-  endereco: 'Rua Nova, 15, Santa Clara Mtub, Marituba, PA, 67200-000',
+  endereco: 'Rua Nova, 15 - Santa Clara, Marituba - PA, 67215-005',
   mapa: 'https://www.google.com/maps/place/S%C3%ADtio+Para%C3%ADso/@-1.3863565,-48.3271649,15z/data=!4m15!1m8!3m7!1s0x92a4f5763e0fd1c7:0x7d5e7858198d749c!2zU8OtdGlvIFBhcmHDrXNv!8m2!3d-1.3862959!4d-48.3274526!10e5!16s%2Fg%2F11vhk3z41_!3m5!1s0x92a4f5763e0fd1c7:0x7d5e7858198d749c!8m2!3d-1.3862959!4d-48.3274526!16s%2Fg%2F11vhk3z41_?entry=ttu&g_ep=EgoyMDI2MTIxNS4wIKXMDSoASAFQAw%3D%3D',
   mapaEmbed: 'https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d7977.300836070382!2d-48.3271649!3d-1.3863565!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x92a4f5763e0fd1c7%3A0x7d5e7858198d749c!2zU8OtdGlvIFBhcmHDrXNv!5e0!3m2!1spt-BR!2sbr!4v1797556085256!5m2!1spt-BR!2sbr',
 }
