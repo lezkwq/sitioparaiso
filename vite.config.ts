@@ -4,7 +4,7 @@ import { renderizar } from './src/render.ts'
 
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
-  const deploy = env.SITE_URL || (env.VERCEL_URL ? `https://${env.VERCEL_URL}` : '')
+  const deploy = env.SITE_URL || 'https://www.sitioparaisomarituba.com.br'
   let origem = ''
   if (deploy) {
     const url = new URL(deploy)
@@ -15,10 +15,24 @@ export default defineConfig(({ command, mode }) => {
   }
   const dominioPublico = env.VERCEL_PROJECT_PRODUCTION_URL
   const origemDaPolitica = !env.SITE_URL && dominioPublico ? new URL(`https://${dominioPublico}`).origin : origem
-  const indexavel = command === 'build' && Boolean(origem) && env.SITE_INDEXABLE === 'true' && (!env.VERCEL_ENV || env.VERCEL_ENV === 'production')
+  const indexavel = command === 'build' && Boolean(origem) && env.SITE_INDEXABLE !== 'false' && (!env.VERCEL_ENV || env.VERCEL_ENV === 'production')
 
   return {
     plugins: [{
+      name: 'robots-sitemap',
+      generateBundle() {
+        const robots = indexavel
+          ? 'User-agent: *\nAllow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n\nSitemap: ' + origem + '/sitemap.xml\n'
+          : 'User-agent: *\nDisallow: /\n'
+        this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robots })
+        if (indexavel) {
+          const hoje = new Date().toISOString().slice(0, 10)
+          const urls = [origem + '/', origem + '/politica-de-privacidade']
+          const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map(u => '  <url><loc>' + u + '</loc><lastmod>' + hoje + '</lastmod></url>').join('\n') + '\n</urlset>\n'
+          this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap })
+        }
+      },
+    }, {
       name: 'conteudo-sitio-paraiso',
       transformIndexHtml: {
         order: 'pre',

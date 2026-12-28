@@ -407,7 +407,7 @@ test('HTML inicial, fontes locais e alternativa sem JavaScript', async ({ browse
   expect(resposta.status()).toBe(200)
   expect(html).toContain('<html lang="pt-BR">')
   expect(html).toContain('<meta name="robots" content="noindex, nofollow">')
-  expect(html).toContain('<meta property="og:image" content="/og-sitio-paraiso.png">')
+  expect(html).toContain('<meta property="og:image" content="https://www.sitioparaisomarituba.com.br/og-sitio-paraiso.png">')
   expect(html).toContain('<meta name="twitter:card" content="summary_large_image">')
   expect(html).not.toMatch(/\{\{[A-Z_]+\}\}|data:image\/|src="http:\/\/localhost/)
   await abrirPagina(page)
